@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}QA Reports &amp; Analytics{% endblock %}
+{% block breadcrumb %}<span>ReproCase</span> / <strong>QA Reports</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>QA Quality &amp; Reproduction Reports</h1>
+    <p class="page-subtitle">Track severity spread, status throughput, and bug completeness across projects.</p>
+  </div>
+  <div class="flex-row">
+    <a href="{{ url_for('reports.bug_summary', project_id=selected_project_id or '') }}" class="btn btn-secondary">Bug Summary View</a>
+    <a href="{{ url_for('reports.export_report') }}" class="btn btn-primary">Export CSV / JSON</a>
+  </div>
+</div>
+
+<section class="card">
+  <form method="get" action="{{ url_for('reports.reports_home') }}" class="flex-row">
+    <label for="project_id" style="margin:0;">Scope:</label>
+    <select id="project_id" name="project_id" style="max-width:300px;" onchange="this.form.submit()">
+      <option value="">All Projects</option>
+      {% for p in projects %}
+        <option value="{{ p.id }}" {% if selected_project_id == p.id %}selected{% endif %}>{{ p.project_name }} ({{ p.project_key }})</option>
+      {% endfor %}
+    </select>
+  </form>
+</section>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Total Bugs Analyzed</span>
+    <div class="kpi-value">{{ summary.total_bugs }}</div>
+    <span class="kpi-note">{{ summary.open_active_count }} active · {{ summary.fixed_count }} resolved</span>
+  </div>
+  <div class="kpi-card kpi-sage">
+    <span class="kpi-label">Avg Confidence Score</span>
+    <div class="kpi-value">{{ summary.avg_confidence }}%</div>
+    <span class="kpi-note">{{ summary.high_clarity_count }} high-clarity (80%+)</span>
+  </div>
+  <div class="kpi-card kpi-amber">
+    <span class="kpi-label">Steps Coverage</span>
+    <div class="kpi-value">{{ summary.with_steps }} / {{ summary.total_bugs }}</div>
+    <span class="kpi-note">{{ summary.total_steps }} total steps documented</span>
+  </div>
+  <div class="kpi-card kpi-rust">
+    <span class="kpi-label">Unable to Reproduce</span>
+    <div class="kpi-value">{{ summary.unable_count }}</div>
+    <span class="kpi-note">{{ summary.with_env }} bugs include environment</span>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header"><h2>Severity Distribution</h2></div>
+    <div class="bar-chart-list">
+      {% for item in summary.severity_breakdown %}
+      <div>
+        <div class="bar-row-head">
+          <strong>{{ item.label }}</strong>
+          <span class="text-muted">{{ item.count }} ({{ item.percent }}%)</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill {{ 'rust' if item.label == 'Critical' else ('terracotta' if item.label == 'High' else ('amber' if item.label == 'Medium' else 'sage')) }}" style="width:{{ item.percent }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Lifecycle Status Breakdown</h2></div>
+    <div class="bar-chart-list">
+      {% for item in summary.status_breakdown %}
+      <div>
+        <div class="bar-row-head">
+          <strong>{{ item.label }}</strong>
+          <span class="text-muted">{{ item.count }} ({{ item.percent }}%)</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill {{ 'sage' if item.label in ('Fixed', 'Closed') else ('rust' if item.label == 'Unable to Reproduce' else 'terracotta') }}" style="width:{{ item.percent }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

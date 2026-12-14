@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% block title %}Admin · Activity Audit Logs{% endblock %}
+{% block breadcrumb %}<span>Admin</span> / <strong>Activity Logs</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>System Activity Audit Logs</h1>
+    <p class="page-subtitle">Chronological trace of defect creation, status updates, assignments, step changes, and uploads.</p>
+  </div>
+</div>
+
+<section class="card">
+  <form method="get" action="{{ url_for('admin.activity_logs') }}" class="flex-row">
+    <select name="action_type" style="max-width:230px;">
+      <option value="">All Event Types</option>
+      {% for act in action_types %}
+        <option value="{{ act }}" {% if selected_action == act %}selected{% endif %}>{{ act|replace('_', ' ')|title }}</option>
+      {% endfor %}
+    </select>
+    <select name="actor_id" style="max-width:250px;">
+      <option value="">All Team Members</option>
+      {% for u in users %}
+        <option value="{{ u.id }}" {% if selected_actor == u.id|string %}selected{% endif %}>{{ u.name }} ({{ u.role_label }})</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{{ url_for('admin.activity_logs') }}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+<section class="card">
+  {% if logs %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>When</th>
+          <th>Bug</th>
+          <th>Event</th>
+          <th>Details</th>
+          <th>Actor</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for entry in logs %}
+        <tr>
+          <td class="text-soft" style="font-size:0.8rem; white-space:nowrap;">{{ format_datetime(entry.changed_at) }}</td>
+          <td class="mono"><a href="{{ url_for('bugs.bug_details', bug_id=entry.bug_id) }}"><strong>{{ entry.bug.display_key }}</strong></a></td>
+          <td><span class="badge tone-terracotta">{{ entry.action_type|replace('_', ' ')|title }}</span></td>
+          <td>{{ entry.details }}</td>
+          <td>{{ entry.actor.name }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">No activity entries match your filters.</p>
+  {% endif %}
+</section>
+{% endblock %}

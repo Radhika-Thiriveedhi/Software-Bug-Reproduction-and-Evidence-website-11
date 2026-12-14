@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+{% block title %}Sign In{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block public_content %}
+<div class="auth-page">
+  <header class="public-header">
+    <a href="{{ url_for('auth.index') }}" class="flex-row" style="color:var(--ink); font-weight:700;">
+      <img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="ReproCase mark">
+      <span>ReproCase</span>
+    </a>
+    <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-sm">Create Account</a>
+  </header>
+
+  <div class="auth-container">
+    <section class="auth-showcase">
+      <span class="badge tone-terracotta" style="margin-bottom:0.8rem;">QA &amp; Engineering Workbench</span>
+      <h2>Every bug report deserves clean steps and real evidence.</h2>
+      <p style="color:#c9c1b4; font-size:0.94rem;">
+        Sign in to report defects, verify step-by-step reproduction checklists, inspect console logs, and track resolution history.
+      </p>
+      <ul class="auth-checklist">
+        <li><span class="auth-dot"></span><span><strong>Testers:</strong> Build ordered steps, check completeness scores, and pin screenshots to exact steps.</span></li>
+        <li><span class="auth-dot"></span><span><strong>Developers:</strong> Run verification checklists, log debugging notes, and update status cleanly.</span></li>
+        <li><span class="auth-dot"></span><span><strong>Admins:</strong> Manage team roles, project assignments, audit logs, and QA exports.</span></li>
+      </ul>
+    </section>
+
+    <section class="auth-card">
+      <h1 style="font-size:1.45rem;">Sign in to ReproCase</h1>
+      <p class="text-muted" style="font-size:0.9rem; margin-bottom:1.1rem;">Enter your team credentials below.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
+            <span>{{ message }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="email">Work Email</label>
+          <input type="email" id="email" name="email" value="{{ email|default('') }}" required placeholder="name@company.local" autofocus>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input type="password" id="password" name="password" required placeholder="••••••••">
+        </div>
+
+        <label class="flex-row" style="font-weight:500; font-size:0.86rem; margin-bottom:1rem; cursor:pointer;">
+          <input type="checkbox" name="remember" value="1" style="width:auto; accent-color:var(--terracotta);">
+          <span>Keep me signed in on this workstation</span>
+        </label>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Sign In</button>
+      </form>
+
+      <div class="demo-accounts">
+        <strong style="font-size:0.82rem;">Local Evaluation Accounts (click to fill):</strong>
+        <div class="demo-btn-row">
+          <button type="button" class="btn btn-secondary btn-sm" data-demo-email="tester@reprocase.local" data-demo-password="Tester@123">QA Tester</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-demo-email="dev@reprocase.local" data-demo-password="Dev@123">Developer</button>
+          <button type="button" class="btn btn-secondary btn-sm" data-demo-email="admin@reprocase.local" data-demo-password="Admin@123">Admin</button>
+        </div>
+      </div>
+
+      <p class="text-muted" style="margin-top:1rem; font-size:0.88rem; text-align:center;">
+        New to the team? <a href="{{ url_for('auth.register') }}">Register a Tester or Developer account</a>
+      </p>
+    </section>
+  </div>
+</div>
+{% endblock %}

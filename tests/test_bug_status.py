@@ -1,0 +1,119 @@
+from models.bug import Bug
+from models.bug_history import BugHistory
+from models.notification import Notification
+from tests.conftest import login_client
+
+
+def test_developer_workflow_assignment_checklist_status_and_reports(
+    client, app, sample_users, sample_project
+):
+    login_client(client, "tester@test.local")
+    client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Session expires immediately on refresh",
+            "expected_result": "User stays authenticated across page refresh.",
+            "actual_result": "User is redirected to login.",
+            "step_instruction[]": ["Sign in", "Press F5 to refresh"],
+        },
+    )
+
+    with app.app_context():
+        bug = Bug.query.first()
+        bug_id = bug.id
+        step_ids = [s.id for s in bug.steps]
+        dev_id = sample_users["developer"].id
+        tester_id = sample_users["tester"].id
+
+    # Tester cannot assign bugs or mark Fixed
+    forbidden_assign = client.post(
+        f"/bugs/{bug_id}/assign",
+        data={"assignee_id": str(dev_id)},
+    )
+    assert forbidden_assign.status_code == 403
+
+    forbidden_fix = client.post(
+        f"/bugs/{bug_id}/status",
+        data={"status": "Fixed"},
+    )
+    assert forbidden_fix.status_code == 403
+
+    # Admin assigns developer
+    client.post("/logout")
+    login_client(client, "admin@test.local")
+    assign_res = client.post(
+        f"/bugs/{bug_id}/assign",
+        data={"assignee_id": str(dev_id), "note": "Investigate auth cookie."},
+        follow_redirects=True,
+    )
+    assert assign_res.status_code == 200
+
+    # Developer runs verification checklist and marks Fixed
+    client.post("/logout")
+    login_client(client, "dev@test.local")
+    checklist_res = client.post(
+        f"/bugs/{bug_id}/checklist",
+        data={
+            f"step_status_{step_ids[0]}": "passed",
+            f"step_status_{step_ids[1]}": "matched",
+            "target_status": "Fixed",
+            "env_tested": "Chrome 131 / Windows 11",
+            "verification_note": "Set SameSite=Lax properly on session cookie.",
+        },
+        follow_redirects=True,
+    )
+    assert checklist_res.status_code == 200
+    assert b"Fixed" in checklist_res.data
+
+    with app.app_context():
+        bug = Bug.query.filter_by(id=bug_id).first()
+        assert bug.status == "Fixed"
+        assert bug.assignee_id == dev_id
+
+        history = BugHistory.query.filter_by(bug_id=bug_id).all()
+        actions = {h.action_type for h in history}
+        assert {"created", "assignment", "status_change"}.issubset(actions)
+
+        tester_notes = Notification.query.filter_by(user_id=tester_id).all()
+        assert len(tester_notes) >= 1
+
+    # CSV and JSON report exports work cleanly
+    csv_res = client.get("/reports/download/csv")
+    assert csv_res.status_code == 200
+    assert b"Session expires immediately on refresh" in csv_res.data
+
+    json_res = client.get("/reports/download/json")
+    assert json_res.status_code == 200
+    payload = json_res.get_json()
+    assert payload["total_bugs"] == 1
+
+    # Verify core secondary pages render without template or 500 errors
+    for path in (
+        "/",
+        "/dashboard",
+        "/dashboard/overview",
+        "/projects",
+        f"/projects/{sample_project.id}",
+        "/bugs",
+        f"/bugs/{bug_id}",
+        f"/bugs/{bug_id}/edit",
+        f"/bugs/{bug_id}/timeline",
+        f"/bugs/{bug_id}/steps",
+        f"/bugs/{bug_id}/checklist",
+        f"/bugs/{bug_id}/comments",
+        "/evidence",
+        "/reports",
+        "/reports/summary",
+        "/reports/export",
+    ):
+        page_res = client.get(path)
+        assert page_res.status_code == 200, f"Unexpected status on {path}"
+
+    # Verify admin-only audit and project pages render for admin
+    client.post("/logout")
+    login_client(client, "admin@test.local")
+    for admin_path in ("/admin/users", "/admin/projects", "/admin/activity"):
+        admin_res = client.get(admin_path)
+        assert admin_res.status_code == 200, f"Unexpected status on {admin_path}"
+

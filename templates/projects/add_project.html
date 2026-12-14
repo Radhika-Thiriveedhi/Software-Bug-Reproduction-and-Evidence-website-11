@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Add Project{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('projects.list_projects') }}">Projects</a> / <strong>New Project</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Create New Project</h1>
+    <p class="page-subtitle">Define the application scope and assign QA testers and developers.</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:780px;">
+  <form method="post" action="{{ url_for('projects.add_project') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="project_name">Project Name *</label>
+        <input type="text" id="project_name" name="project_name" value="{{ form.get('project_name', '') }}" required placeholder="e.g. Employee Portal">
+      </div>
+      <div class="form-group">
+        <label for="project_key">Project Key (2-10 chars)</label>
+        <input type="text" id="project_key" name="project_key" value="{{ form.get('project_key', '') }}" maxlength="10" placeholder="e.g. EMP (auto-generated if blank)">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description" placeholder="Core modules, release environment, and testing scope...">{{ form.get('description', '') }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="repository_url">Repository / Build URL (optional)</label>
+      <input type="url" id="repository_url" name="repository_url" value="{{ form.get('repository_url', '') }}" placeholder="https://github.com/org/repo">
+    </div>
+
+    <div class="form-group">
+      <label>Assign Team Members</label>
+      <div class="grid-2" style="gap:0.55rem;">
+        {% for user in users %}
+        <label class="role-option" style="padding:0.5rem 0.65rem;">
+          <input type="checkbox" name="member_ids" value="{{ user.id }}" style="width:auto; accent-color:var(--terracotta);">
+          <div>
+            <strong style="font-size:0.86rem;">{{ user.name }}</strong>
+            <div class="text-soft" style="font-size:0.76rem;">{{ user.role_label }}</div>
+          </div>
+        </label>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary">Create Project</button>
+      <a href="{{ url_for('projects.list_projects') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

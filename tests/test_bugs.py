@@ -1,0 +1,91 @@
+from models.bug import Bug
+from services.bug_validation import evaluate_bug_completeness
+from tests.conftest import login_client
+
+
+def test_report_bug_calculates_completeness_score(client, app, sample_users, sample_project):
+    login_client(client, "tester@test.local")
+    res = client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Login button not responding on Chrome",
+            "description": "Clicking the primary login button with valid credentials produces no navigation.",
+            "affected_module": "Authentication",
+            "expected_result": "User is redirected to the Employee Dashboard.",
+            "actual_result": "Nothing happens after clicking Login.",
+            "severity": "High",
+            "priority": "P1 - Urgent",
+            "browser": "Google Chrome",
+            "browser_version": "131.0",
+            "os": "Windows 11",
+            "app_version": "2.4.1",
+            "step_instruction[]": [
+                "Open the Employee Portal login screen.",
+                "Enter valid username and password then click Login.",
+            ],
+            "step_expected[]": [
+                "Form is rendered.",
+                "Dashboard loads.",
+            ],
+            "step_data[]": ["", "tester@company.local"],
+        },
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    assert b"EMP-101" in res.data
+
+    with app.app_context():
+        bug = Bug.query.filter_by(bug_code="EMP-101").first()
+        assert bug is not None
+        assert len(bug.steps) == 2
+        assert bug.confidence_score == 85
+        summary = evaluate_bug_completeness(bug)
+        assert summary["is_ready_for_triage"] is True
+        assert "documentation completeness only" in summary["disclaimer"]
+
+
+def test_incomplete_bug_highlights_missing_fields(client, app, sample_users, sample_project):
+    login_client(client, "tester@test.local")
+    res = client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Broken page",
+            "description": "Short",
+            "severity": "Low",
+        },
+        follow_redirects=True,
+    )
+    assert res.status_code == 200
+    with app.app_context():
+        bug = Bug.query.first()
+        assert bug is not None
+        assert bug.confidence_score < 50
+        summary = evaluate_bug_completeness(bug)
+        assert len(summary["missing_items"]) >= 3
+
+
+def test_filter_bugs_by_query_and_severity(client, app, sample_users, sample_project):
+    login_client(client, "tester@test.local")
+    client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Invoice PDF crashes on export",
+            "severity": "Critical",
+        },
+    )
+    client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Footer alignment slightly shifted",
+            "severity": "Low",
+        },
+    )
+
+    res = client.get("/bugs?severity=Critical")
+    assert res.status_code == 200
+    assert b"Invoice PDF crashes on export" in res.data
+    assert b"Footer alignment slightly shifted" not in res.data

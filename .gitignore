@@ -1,0 +1,41 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+env/
+
+# Flask & SQLite database
+instance/*.db
+instance/*.sqlite*
+*.db
+*.sqlite3
+
+# Environment variables
+.env
+.env.local
+
+# User uploads & generated exports (keep folder placeholders)
+uploads/screenshots/*
+!uploads/screenshots/.gitkeep
+uploads/videos/*
+!uploads/videos/.gitkeep
+uploads/logs/*
+!uploads/logs/.gitkeep
+uploads/attachments/*
+!uploads/attachments/.gitkeep
+exports/reports/*
+!exports/reports/.gitkeep
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Edit {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Edit</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Edit Bug {{ bug.display_key }}</h1>
+    <p class="page-subtitle">Refine title, expected vs. actual outcomes, and environment parameters.</p>
+  </div>
+</div>
+
+{% set env = bug.primary_environment %}
+<form method="post" action="{{ url_for('bugs.edit_bug', bug_id=bug.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card">
+    <div class="card-header"><h2>Core Details</h2></div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="project_id">Project</label>
+        <select id="project_id" name="project_id">
+          {% for proj in projects %}
+            <option value="{{ proj.id }}" {% if bug.project_id == proj.id %}selected{% endif %}>{{ proj.project_name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="affected_module">Affected Module</label>
+        <input type="text" id="affected_module" name="affected_module" value="{{ bug.affected_module }}">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="title">Title *</label>
+      <input type="text" id="title" name="title" value="{{ bug.title }}" required>
+    </div>
+
+    <div class="form-group">
+      <label for="description">Description</label>
+      <textarea id="description" name="description">{{ bug.description }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="preconditions">Preconditions</label>
+      <input type="text" id="preconditions" name="preconditions" value="{{ bug.preconditions }}">
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="expected_result">Expected Result</label>
+        <textarea id="expected_result" name="expected_result">{{ bug.expected_result }}</textarea>
+      </div>
+      <div class="form-group">
+        <label for="actual_result">Actual Result</label>
+        <textarea id="actual_result" name="actual_result">{{ bug.actual_result }}</textarea>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="severity">Severity</label>
+        <select id="severity" name="severity">
+          {% for sev in severities %}
+            <option value="{{ sev }}" {% if bug.severity == sev %}selected{% endif %}>{{ sev }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          {% for pri in priorities %}
+            <option value="{{ pri }}" {% if bug.priority == pri %}selected{% endif %}>{{ pri }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    {% if current_user.role in ('developer', 'admin') %}
+    <div class="form-group">
+      <label for="status">Status</label>
+      <select id="status" name="status">
+        {% for st in statuses %}
+          <option value="{{ st }}" {% if bug.status == st %}selected{% endif %}>{{ st }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Environment Profile</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-detect-env>Auto-detect Current Browser &amp; OS</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="browser">Browser</label>
+        <input type="text" id="browser" name="browser" value="{{ env.browser if env else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="browser_version">Browser Version</label>
+        <input type="text" id="browser_version" name="browser_version" value="{{ env.browser_version if env else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="os">Operating System</label>
+        <input type="text" id="os" name="os" value="{{ env.os if env else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="device">Device</label>
+        <input type="text" id="device" name="device" value="{{ env.device if env else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="app_version">App Version</label>
+        <input type="text" id="app_version" name="app_version" value="{{ env.app_version if env else '' }}">
+      </div>
+      <div class="form-group">
+        <label for="screen_resolution">Screen Resolution</label>
+        <input type="text" id="screen_resolution" name="screen_resolution" value="{{ env.screen_resolution if env else '' }}">
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-row">
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/environment.js') }}"></script>
+{% endblock %}

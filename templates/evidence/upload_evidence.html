@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block title %}Upload Evidence · {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Upload Evidence</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Attach Supporting Evidence</h1>
+    <p class="page-subtitle">{{ bug.display_key }} · {{ bug.title }}</p>
+  </div>
+  <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary">Back to Bug</a>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <form method="post" action="{{ url_for('evidence.upload_evidence', bug_id=bug.id) }}" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="file_type">Evidence Category</label>
+        <select id="file_type" name="file_type" data-evidence-type>
+          <option value="screenshot">Screenshot (PNG, JPG, GIF, WEBP)</option>
+          <option value="log">Console / Server Log (LOG, TXT, JSON, HAR, CSV)</option>
+          <option value="video">Screen Recording (MP4, WEBM, MOV)</option>
+          <option value="attachment">General Attachment (PDF, ZIP, MD, TXT)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="step_id">Link to Specific Reproduction Step (recommended)</label>
+        <select id="step_id" name="step_id">
+          <option value="">Attach to overall bug report</option>
+          {% for step in bug.steps %}
+            <option value="{{ step.id }}" {% if preselected_step_id == step.id|string %}selected{% endif %}>
+              Step #{{ step.step_number }} — {{ step.instruction[:55] }}
+            </option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="evidence_file">Choose File *</label>
+      <input type="file" id="evidence_file" name="evidence_file" required data-evidence-input>
+      <span class="form-hint">Max size 32 MB. Executable scripts are blocked automatically.</span>
+    </div>
+
+    <div class="form-group">
+      <label for="caption">Caption / Context Note (optional)</label>
+      <input type="text" id="caption" name="caption" placeholder="e.g. Console shows Uncaught TypeError right after clicking Login">
+    </div>
+
+    <div data-evidence-preview style="margin-bottom:1rem;"></div>
+
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary">Upload Evidence</button>
+      <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/evidence_preview.js') }}"></script>
+{% endblock %}

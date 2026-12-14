@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% block title %}Verification Checklist · {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Verification Checklist</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Developer Reproduction Checklist · {{ bug.display_key }}</h1>
+    <p class="page-subtitle">Execute each step sequentially and record verification results.</p>
+  </div>
+  <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary">Back to Bug Dossier</a>
+</div>
+
+<div class="card">
+  <div class="flex-between">
+    <div>
+      <strong>Target Environment:</strong>
+      <span class="text-muted">
+        {% if bug.primary_environment %}{{ bug.primary_environment.summary }}{% else %}Not recorded{% endif %}
+      </span>
+    </div>
+    <span class="badge tone-amber" data-checklist-counter>0 / {{ bug.steps|length }} steps evaluated</span>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('reproduction.checklist', bug_id=bug.id) }}" data-checklist-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card">
+    <div class="card-header">
+      <h2>Step-by-Step Verification</h2>
+    </div>
+
+    {% if bug.steps %}
+      {% for step in bug.steps %}
+      <div class="checklist-row">
+        <div>
+          <strong>Step {{ step.step_number }}: {{ step.instruction }}</strong>
+          {% if step.test_data %}
+            <div class="step-data-chip">Input: {{ step.test_data }}</div>
+          {% endif %}
+          {% if step.expected_result %}
+            <div class="text-muted" style="font-size:0.84rem; margin-top:0.25rem;">Expected: {{ step.expected_result }}</div>
+          {% endif %}
+          {% if step.evidence_items %}
+            <div class="step-evidence-strip">
+              {% for ev in step.evidence_items %}
+                <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="step-ev-chip">{{ ev.file_name }}</a>
+              {% endfor %}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="checklist-outcomes">
+          <label class="outcome-pill">
+            <input type="radio" name="step_status_{{ step.id }}" value="matched">
+            <span>Matched Bug</span>
+          </label>
+          <label class="outcome-pill">
+            <input type="radio" name="step_status_{{ step.id }}" value="passed">
+            <span>Worked OK</span>
+          </label>
+          <label class="outcome-pill">
+            <input type="radio" name="step_status_{{ step.id }}" value="blocked">
+            <span>Blocked</span>
+          </label>
+        </div>
+      </div>
+      {% endfor %}
+    {% else %}
+      <p class="text-muted">This bug has no ordered reproduction steps yet. Ask the reporter to add steps first.</p>
+    {% endif %}
+  </div>
+
+  {% if current_user.role in ('developer', 'admin') %}
+  <div class="card">
+    <div class="card-header">
+      <h2>Record Verification Outcome</h2>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="target_status">Outcome Status</label>
+        <select id="target_status" name="target_status">
+          <option value="Confirmed">Confirmed (bug reproduced)</option>
+          <option value="In Progress">In Progress (investigating fix)</option>
+          <option value="Fixed">Fixed (patch verified)</option>
+          <option value="Unable to Reproduce">Unable to Reproduce</option>
+          <option value="note_only">Log note only (keep current status)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="env_tested">Environment You Tested On</label>
+        <input type="text" id="env_tested" name="env_tested" placeholder="e.g. Chrome 131 on Windows 11 local build">
+      </div>
+    </div>
+    <div class="form-group">
+      <label for="verification_note">Investigation Findings</label>
+      <textarea id="verification_note" name="verification_note" placeholder="Summarize stack trace, root cause, or missing info needed..."></textarea>
+    </div>
+    <button type="submit" class="btn btn-sage">Save Verification Run</button>
+  </div>
+  {% endif %}
+</form>
+{% endblock %}

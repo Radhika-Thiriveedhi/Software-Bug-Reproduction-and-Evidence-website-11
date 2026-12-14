@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}ReproCase{% endblock %} · Software Bug Reproduction &amp; Evidence</title>
+  <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/logo.png') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/bugs.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/reproduction.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/evidence.css') }}">
+  {% block extra_css %}{% endblock %}
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/responsive.css') }}">
+</head>
+<body>
+  {% if current_user.is_authenticated and not public_layout %}
+  <div class="app-shell">
+    <aside class="sidebar" data-sidebar>
+      <a class="brand-lockup" href="{{ url_for('dashboard.dashboard') }}">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="ReproCase mark">
+        <div>
+          <span class="brand-title">ReproCase</span>
+          <span class="brand-sub">Bug Reproduction Lab</span>
+        </div>
+      </a>
+
+      <div class="sidebar-section-label">Workspace</div>
+      <ul class="nav-list">
+        <li>
+          <a class="nav-link {% if request.endpoint == 'dashboard.dashboard' %}active{% endif %}" href="{{ url_for('dashboard.dashboard') }}">
+            My Workbench
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.endpoint == 'dashboard.overview' %}active{% endif %}" href="{{ url_for('dashboard.overview') }}">
+            Team Overview
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.blueprint == 'projects' %}active{% endif %}" href="{{ url_for('projects.list_projects') }}">
+            Projects
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.endpoint == 'bugs.list_bugs' or (request.blueprint == 'bugs' and request.endpoint != 'bugs.report_bug') %}active{% endif %}" href="{{ url_for('bugs.list_bugs') }}">
+            Bug Reports
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.endpoint == 'bugs.report_bug' %}active{% endif %}" href="{{ url_for('bugs.report_bug') }}">
+            + Report Bug
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.blueprint == 'evidence' %}active{% endif %}" href="{{ url_for('evidence.list_evidence') }}">
+            Evidence Vault
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.blueprint == 'reports' %}active{% endif %}" href="{{ url_for('reports.reports_home') }}">
+            QA Reports
+          </a>
+        </li>
+      </ul>
+
+      {% if current_user.role == 'admin' %}
+      <div class="sidebar-section-label">Administration</div>
+      <ul class="nav-list">
+        <li>
+          <a class="nav-link {% if request.endpoint == 'admin.manage_users' %}active{% endif %}" href="{{ url_for('admin.manage_users') }}">
+            Team &amp; Roles
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.endpoint == 'admin.manage_projects' %}active{% endif %}" href="{{ url_for('admin.manage_projects') }}">
+            Project Oversight
+          </a>
+        </li>
+        <li>
+          <a class="nav-link {% if request.endpoint == 'admin.activity_logs' %}active{% endif %}" href="{{ url_for('admin.activity_logs') }}">
+            Activity Audit Log
+          </a>
+        </li>
+      </ul>
+      {% endif %}
+
+      <div class="sidebar-footer">
+        <div class="user-pill">
+          <span class="avatar-badge role-{{ current_user.role }}">{{ current_user.initials }}</span>
+          <div style="min-width:0; flex:1;">
+            <span class="user-pill-name">{{ current_user.name }}</span>
+            <span class="user-pill-role">{{ current_user.role_label }}</span>
+          </div>
+        </div>
+        <form action="{{ url_for('auth.logout') }}" method="post" style="margin-top:0.6rem;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-sm" style="width:100%; color:#dfd9ce; border-color:#3b362f;">
+            Sign Out
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <div class="main-column">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="menu-toggle" data-menu-toggle aria-label="Toggle navigation">Menu</button>
+          <div class="breadcrumb">
+            {% block breadcrumb %}
+              <span>ReproCase</span>
+            {% endblock %}
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <a href="{{ url_for('bugs.report_bug') }}" class="btn btn-primary btn-sm">+ Log Defect</a>
+
+          <div class="notif-wrapper">
+            <button type="button" class="btn btn-secondary btn-sm" data-notif-toggle>
+              Alerts
+              {% if unread_notifications_count %}
+                <span class="badge tone-terracotta">{{ unread_notifications_count }}</span>
+              {% endif %}
+            </button>
+            <div class="notif-menu" data-notif-menu>
+              <div class="flex-between" style="padding-bottom:0.5rem; border-bottom:1px solid var(--border); margin-bottom:0.4rem;">
+                <strong style="font-size:0.88rem;">Notifications</strong>
+                {% if unread_notifications_count %}
+                <form action="{{ url_for('auth.read_all_notifications') }}" method="post" class="inline-form">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <button type="submit" class="btn btn-ghost btn-sm" style="padding:0.2rem 0.45rem;">Mark all read</button>
+                </form>
+                {% endif %}
+              </div>
+              {% if unread_notifications %}
+                {% for note in unread_notifications %}
+                <div class="notif-item">
+                  <div>{{ note.message }}</div>
+                  <div class="flex-between" style="margin-top:0.25rem;">
+                    <span class="text-soft" style="font-size:0.75rem;">{{ time_ago(note.created_at) }}</span>
+                    <div class="flex-row">
+                      {% if note.bug_id %}
+                        <a href="{{ url_for('bugs.bug_details', bug_id=note.bug_id) }}" style="font-size:0.78rem;">Open</a>
+                      {% endif %}
+                      <form action="{{ url_for('auth.read_notification', notification_id=note.id) }}" method="post" class="inline-form">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="btn btn-ghost btn-sm" style="padding:0.1rem 0.35rem; font-size:0.74rem;">Dismiss</button>
+                      </form>
+                    </div>
+                  </div>
+                </div>
+                {% endfor %}
+              {% else %}
+                <p class="text-soft" style="font-size:0.84rem; margin:0.6rem 0;">You are all caught up.</p>
+              {% endif %}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+          {% if messages %}
+          <div class="flash-stack">
+            {% for category, message in messages %}
+            <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
+              <span>{{ message }}</span>
+              <button type="button" class="alert-dismiss" data-dismiss-alert aria-label="Dismiss">&times;</button>
+            </div>
+            {% endfor %}
+          </div>
+          {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+  {% else %}
+    {% block public_content %}{% endblock %}
+  {% endif %}
+
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Timeline · {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Timeline</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>History Timeline · {{ bug.display_key }}</h1>
+    <p class="page-subtitle">{{ bug.title }}</p>
+  </div>
+  <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary">Back to Bug Dossier</a>
+</div>
+
+<div class="card">
+  {% if bug.history_entries %}
+  <div class="timeline-rail">
+    {% for entry in bug.history_entries %}
+    <div class="timeline-node">
+      <div class="flex-between" style="margin-bottom:0.35rem;">
+        <div class="flex-row">
+          <span class="badge tone-terracotta">{{ entry.action_type|replace('_', ' ')|title }}</span>
+          {% if entry.old_status and entry.new_status and entry.old_status != entry.new_status %}
+            <span class="badge tone-pewter">{{ entry.old_status }}</span>
+            <span>&rarr;</span>
+            <span class="badge {{ status_badge_class(entry.new_status) }}">{{ entry.new_status }}</span>
+          {% endif %}
+        </div>
+        <span class="text-soft" style="font-size:0.8rem;">{{ format_datetime(entry.changed_at) }}</span>
+      </div>
+      <p style="margin:0.25rem 0;">{{ entry.details }}</p>
+      <div class="text-soft" style="font-size:0.8rem;">Performed by <strong>{{ entry.actor.name }}</strong> ({{ entry.actor.role_label }})</div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="text-muted">No audit history entries recorded yet.</p>
+  {% endif %}
+</div>
+{% endblock %}

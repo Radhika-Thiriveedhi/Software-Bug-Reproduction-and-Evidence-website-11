@@ -1,0 +1,60 @@
+from services.duplicate_detection import find_similar_bugs
+from tests.conftest import login_client
+
+
+def test_duplicate_detection_finds_similar_bug(client, app, sample_users, sample_project):
+    login_client(client, "tester@test.local")
+    client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Login button not responding after entering valid password",
+            "description": "Clicking Login on Employee Portal does nothing and throws console error.",
+            "affected_module": "Authentication",
+        },
+    )
+    client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Exporting payroll PDF cuts off last column",
+            "description": "Monthly PDF report clips net pay column.",
+            "affected_module": "Payroll Exports",
+        },
+    )
+
+    with app.app_context():
+        matches = find_similar_bugs(
+            title="Login button fails to respond with valid credentials",
+            description="Employee Portal login button does nothing on click",
+            affected_module="Authentication",
+            project_id=sample_project.id,
+        )
+        assert len(matches) >= 1
+        assert "Login button" in matches[0]["title"]
+        assert matches[0]["similarity_percent"] >= 35
+
+
+def test_duplicate_api_endpoint_returns_json(client, app, sample_users, sample_project):
+    login_client(client, "tester@test.local")
+    client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Checkout promo code removes free shipping",
+            "affected_module": "Checkout",
+        },
+    )
+
+    res = client.post(
+        "/bugs/api/check-duplicates",
+        json={
+            "title": "Promo code strips free shipping in checkout",
+            "affected_module": "Checkout",
+            "project_id": sample_project.id,
+        },
+    )
+    assert res.status_code == 200
+    data = res.get_json()
+    assert len(data["matches"]) == 1
+    assert data["matches"][0]["bug_code"] == "EMP-101"

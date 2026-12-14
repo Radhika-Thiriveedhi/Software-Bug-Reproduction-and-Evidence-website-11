@@ -1,0 +1,334 @@
+{% extends "base.html" %}
+{% block title %}{{ bug.display_key }} · {{ bug.title }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <strong>{{ bug.display_key }}</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="flex-row" style="margin-bottom:0.4rem;">
+      <span class="badge tone-terracotta mono">{{ bug.display_key }}</span>
+      <span class="badge {{ severity_badge_class(bug.severity) }}">{{ bug.severity }}</span>
+      <span class="badge {{ status_badge_class(bug.status) }}">{{ bug.status }}</span>
+      <span class="badge tone-pewter">{{ bug.priority }}</span>
+    </div>
+    <h1>{{ bug.title }}</h1>
+    <p class="page-subtitle">
+      Project: <a href="{{ url_for('projects.project_details', project_id=bug.project_id) }}">{{ bug.project.project_name }}</a>
+      {% if bug.affected_module %} · Module: <strong>{{ bug.affected_module }}</strong>{% endif %}
+      · Reported by <strong>{{ bug.reporter.name }}</strong> {{ time_ago(bug.created_at) }}
+    </p>
+  </div>
+  <div class="flex-row">
+    <a href="{{ url_for('reproduction.checklist', bug_id=bug.id) }}" class="btn btn-sage btn-sm">Verification Checklist</a>
+    <a href="{{ url_for('evidence.upload_evidence', bug_id=bug.id) }}" class="btn btn-primary btn-sm">+ Upload Evidence</a>
+    <a href="{{ url_for('bugs.edit_bug', bug_id=bug.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+  </div>
+</div>
+
+<div class="bug-dossier-grid">
+  <div>
+    <section class="card">
+      <div class="card-header">
+        <h2>Context &amp; Expected vs. Actual</h2>
+      </div>
+      {% if bug.preconditions %}
+      <div class="card-linen" style="margin-bottom:0.85rem; padding:0.65rem 0.9rem; font-size:0.88rem;">
+        <strong>Preconditions:</strong> {{ bug.preconditions }}
+      </div>
+      {% endif %}
+      <p>{{ bug.description or "No narrative description supplied." }}</p>
+
+      <div class="diff-grid">
+        <div class="diff-box diff-expected">
+          <span class="diff-label">Expected Result</span>
+          <div>{{ bug.expected_result or "Not specified yet." }}</div>
+        </div>
+        <div class="diff-box diff-actual">
+          <span class="diff-label">Actual Result</span>
+          <div>{{ bug.actual_result or "Not specified yet." }}</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Ordered Reproduction Steps ({{ bug.steps|length }})</h2>
+        <div class="flex-row">
+          <a href="{{ url_for('reproduction.manage_steps', bug_id=bug.id) }}" class="btn btn-secondary btn-sm">Manage / Reorder</a>
+          <a href="{{ url_for('reproduction.add_step_view', bug_id=bug.id) }}" class="btn btn-primary btn-sm">+ Add Step</a>
+        </div>
+      </div>
+
+      {% if bug.steps %}
+      <div class="steps-list">
+        {% for step in bug.steps %}
+        <div class="step-card">
+          <div class="step-num-badge">{{ step.step_number }}</div>
+          <div>
+            <div style="font-weight:500;">{{ step.instruction }}</div>
+            {% if step.test_data %}
+              <div class="step-data-chip">Input: {{ step.test_data }}</div>
+            {% endif %}
+            {% if step.expected_result %}
+              <div class="step-expected">Expected: {{ step.expected_result }}</div>
+            {% endif %}
+
+            {% if step.evidence_items %}
+            <div class="step-evidence-strip">
+              {% for ev in step.evidence_items %}
+                <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="step-ev-chip">
+                  <span class="badge tone-{{ 'terracotta' if ev.file_type == 'screenshot' else ('amber' if ev.file_type == 'log' else 'pewter') }}">{{ ev.file_type }}</span>
+                  <span>{{ ev.file_name }}</span>
+                </a>
+              {% endfor %}
+            </div>
+            {% endif %}
+          </div>
+          <div class="step-controls">
+            <a href="{{ url_for('evidence.upload_evidence', bug_id=bug.id, step_id=step.id) }}" class="btn btn-ghost btn-sm" title="Attach file to this step">+ Evidence</a>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="empty-state" style="padding:1.25rem;">
+        <p class="text-muted">No reproduction steps recorded yet.</p>
+        <a href="{{ url_for('reproduction.add_step_view', bug_id=bug.id) }}" class="btn btn-primary btn-sm">Add First Step</a>
+      </div>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Supporting Evidence ({{ bug.evidence_items|length }})</h2>
+        <a href="{{ url_for('evidence.upload_evidence', bug_id=bug.id) }}" class="btn btn-secondary btn-sm">+ Attach File</a>
+      </div>
+
+      {% if bug.evidence_items %}
+      <div class="evidence-grid">
+        {% for ev in bug.evidence_items %}
+        <div class="evidence-card">
+          <div class="evidence-thumb">
+            {% if ev.file_type == 'screenshot' %}
+              <img src="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id) }}" alt="{{ ev.file_name }}">
+            {% else %}
+              <span class="evidence-type-placeholder">{{ ev.file_type|upper }} · {{ ev.human_size }}</span>
+            {% endif %}
+          </div>
+          <div class="evidence-card-body">
+            <div class="flex-between">
+              <span class="badge tone-{{ 'terracotta' if ev.file_type == 'screenshot' else ('amber' if ev.file_type == 'log' else 'pewter') }}">{{ ev.file_type }}</span>
+              {% if ev.step %}
+                <span class="badge tone-sage">Step #{{ ev.step.step_number }}</span>
+              {% else %}
+                <span class="badge tone-pewter">Overall Bug</span>
+              {% endif %}
+            </div>
+            <strong style="font-size:0.88rem; word-break:break-word;">{{ ev.file_name }}</strong>
+            {% if ev.caption %}
+              <p class="text-muted" style="font-size:0.8rem; margin:0;">{{ ev.caption }}</p>
+            {% endif %}
+            <div class="flex-between" style="margin-top:auto; padding-top:0.35rem;">
+              <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="btn btn-secondary btn-sm">Inspect</a>
+              <a href="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id, download=1) }}" class="btn btn-ghost btn-sm">Download</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="text-muted">No screenshots, recordings, or logs uploaded yet.</p>
+      {% endif %}
+    </section>
+
+    <section class="card" id="comments">
+      <div class="card-header">
+        <h2>Investigation Notes &amp; Discussion ({{ bug.comments|length }})</h2>
+        <a href="{{ url_for('comments.bug_comments', bug_id=bug.id) }}" class="btn btn-ghost btn-sm">Full Thread</a>
+      </div>
+      <div class="comment-thread" style="margin-bottom:1rem;">
+        {% for item in bug.comments %}
+        <div class="comment-card comment-{{ 'status' if item.comment_type == 'status_note' else 'investigation' }}">
+          <div class="flex-between" style="margin-bottom:0.35rem;">
+            <div class="flex-row">
+              <strong>{{ item.author.name }}</strong>
+              <span class="badge tone-pewter">{{ item.author.role_label }}</span>
+              <span class="badge tone-amber">{{ item.type_label }}</span>
+            </div>
+            <span class="text-soft" style="font-size:0.78rem;">{{ format_datetime(item.created_at) }}</span>
+          </div>
+          <div style="white-space:pre-line;">{{ item.comment }}</div>
+        </div>
+        {% else %}
+        <p class="text-muted">No investigation comments posted yet.</p>
+        {% endfor %}
+      </div>
+
+      <form method="post" action="{{ url_for('comments.bug_comments', bug_id=bug.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input type="hidden" name="redirect_to" value="bug_details">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="comment_type">Note Type</label>
+            <select id="comment_type" name="comment_type">
+              <option value="investigation">Investigation Note</option>
+              <option value="reproduction_note">Reproduction Note</option>
+              <option value="general">Discussion</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="comment">Add Comment</label>
+          <textarea id="comment" name="comment" required placeholder="Share debugging observations, environment findings, or questions..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-secondary">Post Comment</button>
+      </form>
+    </section>
+  </div>
+
+  <aside>
+    <section class="card">
+      <div class="card-header">
+        <h2>Reproduction Confidence</h2>
+        <span class="badge tone-{{ completeness.tier_tone }}">{{ completeness.score }}% · {{ completeness.tier_label }}</span>
+      </div>
+      <div class="meter-track" style="margin-bottom:0.55rem;">
+        <div class="meter-fill {{ completeness.tier_tone }}" style="width:{{ completeness.score }}%;"></div>
+      </div>
+      <p class="text-soft" style="font-size:0.78rem; margin-bottom:0.65rem;">
+        {{ completeness.disclaimer }}
+      </p>
+      <ul class="completeness-list">
+        {% for chk in completeness.checks %}
+        <li class="completeness-item">
+          <span class="check-pill {{ 'check-pass' if chk.passed else 'check-miss' }}">{{ chk.points }}/{{ chk.max_points }}</span>
+          <div>
+            <strong>{{ chk.label }}</strong>
+            {% if not chk.passed %}
+              <div class="text-soft" style="font-size:0.78rem;">{{ chk.hint }}</div>
+            {% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ul>
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Environment Profile</h2>
+      </div>
+      {% set env = bug.primary_environment %}
+      {% if env %}
+      <div class="env-pills">
+        <div class="env-pill">
+          <span class="env-pill-label">Browser</span>
+          <span class="env-pill-value">{{ env.browser or "—" }} {{ env.browser_version }}</span>
+        </div>
+        <div class="env-pill">
+          <span class="env-pill-label">Operating System</span>
+          <span class="env-pill-value">{{ env.os or "—" }}</span>
+        </div>
+        <div class="env-pill">
+          <span class="env-pill-label">Device</span>
+          <span class="env-pill-value">{{ env.device or "—" }}</span>
+        </div>
+        <div class="env-pill">
+          <span class="env-pill-label">App Version</span>
+          <span class="env-pill-value mono">{{ env.app_version or "—" }}</span>
+        </div>
+      </div>
+      {% if env.screen_resolution or env.network_condition %}
+      <p class="text-soft" style="font-size:0.8rem; margin-top:0.6rem; margin-bottom:0;">
+        {% if env.screen_resolution %}Screen: {{ env.screen_resolution }}{% endif %}
+        {% if env.network_condition %} · Network: {{ env.network_condition }}{% endif %}
+      </p>
+      {% endif %}
+      {% else %}
+      <p class="text-muted" style="font-size:0.88rem;">No environment details recorded yet.</p>
+      <a href="{{ url_for('bugs.edit_bug', bug_id=bug.id) }}" class="btn btn-secondary btn-sm">Add Environment</a>
+      {% endif %}
+    </section>
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Triage &amp; Ownership</h2>
+      </div>
+      <p style="font-size:0.9rem;">
+        <strong>Assignee:</strong>
+        {{ bug.assignee.name if bug.assignee else "Unassigned" }}
+      </p>
+      {% if current_user.role in ('developer', 'admin') %}
+      <div style="margin-bottom:0.9rem;">
+        <a href="{{ url_for('bugs.assign_bug_view', bug_id=bug.id) }}" class="btn btn-secondary btn-sm">Change Assignment</a>
+      </div>
+
+      <form method="post" action="{{ url_for('bugs.update_status', bug_id=bug.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="status_select">Update Lifecycle Status</label>
+          <select id="status_select" name="status">
+            {% for st in statuses %}
+              <option value="{{ st }}" {% if bug.status == st %}selected{% endif %}>{{ st }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="status_note">Verification / Fix Note (optional)</label>
+          <input type="text" id="status_note" name="note" placeholder="e.g. Verified fix on build 2.4.2">
+        </div>
+        <button type="submit" class="btn btn-primary btn-sm" style="width:100%;">Apply Status Update</button>
+      </form>
+      {% elif current_user.id == bug.reporter_id %}
+      <form method="post" action="{{ url_for('bugs.update_status', bug_id=bug.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label for="tester_status">Reporter Action</label>
+          <select id="tester_status" name="status">
+            <option value="Reopened">Reopened (still failing)</option>
+            <option value="Closed">Closed (verified fixed)</option>
+          </select>
+        </div>
+        <input type="text" name="note" placeholder="Verification note..." style="margin-bottom:0.55rem;">
+        <button type="submit" class="btn btn-secondary btn-sm" style="width:100%;">Update Status</button>
+      </form>
+      {% endif %}
+    </section>
+
+    {% if similar_bugs %}
+    <section class="card">
+      <div class="card-header">
+        <h2>Related / Similar Bugs</h2>
+      </div>
+      {% for sim in similar_bugs %}
+      <div style="padding:0.45rem 0; border-bottom:1px solid var(--border);">
+        <a href="{{ url_for('bugs.bug_details', bug_id=sim.id) }}"><strong class="mono">{{ sim.bug_code }}</strong> · {{ sim.title }}</a>
+        <div class="flex-between text-soft" style="font-size:0.78rem; margin-top:0.2rem;">
+          <span>{{ sim.status }} · {{ sim.severity }}</span>
+          <span class="badge tone-amber">{{ sim.similarity_percent }}% match</span>
+        </div>
+      </div>
+      {% endfor %}
+    </section>
+    {% endif %}
+
+    <section class="card">
+      <div class="card-header">
+        <h2>Recent History</h2>
+        <a href="{{ url_for('bugs.bug_timeline', bug_id=bug.id) }}" class="btn btn-ghost btn-sm">Full Timeline</a>
+      </div>
+      <div class="timeline-rail">
+        {% for entry in bug.history_entries[:5] %}
+        <div class="timeline-node">
+          <div class="flex-between" style="font-size:0.78rem;">
+            <strong>{{ entry.action_type|replace('_', ' ')|title }}</strong>
+            <span class="text-soft">{{ time_ago(entry.changed_at) }}</span>
+          </div>
+          <div style="font-size:0.84rem; margin-top:0.2rem;">{{ entry.details }}</div>
+          <div class="text-soft" style="font-size:0.75rem;">By {{ entry.actor.name }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+  </aside>
+</div>
+{% endblock %}

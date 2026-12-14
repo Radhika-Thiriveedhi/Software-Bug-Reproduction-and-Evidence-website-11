@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}Assign {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Assign</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Assign Bug {{ bug.display_key }}</h1>
+    <p class="page-subtitle">{{ bug.title }}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:620px;">
+  <form method="post" action="{{ url_for('bugs.assign_bug_view', bug_id=bug.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="assignee_id">Select Developer / Engineer</label>
+      <select id="assignee_id" name="assignee_id">
+        <option value="">Unassigned (return to triage pool)</option>
+        {% for dev in developers %}
+          <option value="{{ dev.id }}" {% if bug.assignee_id == dev.id %}selected{% endif %}>
+            {{ dev.name }} — {{ dev.job_title or dev.role_label }}
+          </option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label for="note">Handoff Note (optional)</label>
+      <textarea id="note" name="note" placeholder="Context for the assigned engineer..."></textarea>
+    </div>
+
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary">Confirm Assignment</button>
+      <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

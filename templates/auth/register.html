@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+{% block title %}Create Account{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='css/auth.css') }}">
+{% endblock %}
+
+{% block public_content %}
+<div class="auth-page">
+  <header class="public-header">
+    <a href="{{ url_for('auth.index') }}" class="flex-row" style="color:var(--ink); font-weight:700;">
+      <img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="ReproCase mark">
+      <span>ReproCase</span>
+    </a>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Sign In</a>
+  </header>
+
+  <div class="auth-container">
+    <section class="auth-showcase">
+      <span class="badge tone-sage" style="margin-bottom:0.8rem;">Role-Based Access</span>
+      <h2>Choose how you contribute to bug reproduction.</h2>
+      <p style="color:#c9c1b4; font-size:0.94rem;">
+        Create your ReproCase profile as a QA Tester or Software Developer. Administrators manage workspace promotions and project permissions.
+      </p>
+      <ul class="auth-checklist">
+        <li><span class="auth-dot"></span><span>Structured defect templates prevent incomplete handoffs.</span></li>
+        <li><span class="auth-dot"></span><span>Real-time similarity detection catches duplicate tickets early.</span></li>
+        <li><span class="auth-dot"></span><span>Full timeline history tracks every edit, assignment, and verification run.</span></li>
+      </ul>
+    </section>
+
+    <section class="auth-card">
+      <h1 style="font-size:1.45rem;">Create your account</h1>
+      <p class="text-muted" style="font-size:0.9rem; margin-bottom:1rem;">Join your engineering &amp; QA team.</p>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        <div class="flash-stack">
+          {% for category, message in messages %}
+          <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
+            <span>{{ message }}</span>
+          </div>
+          {% endfor %}
+        </div>
+        {% endif %}
+      {% endwith %}
+
+      <form method="post" action="{{ url_for('auth.register') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+        <div class="form-group">
+          <label for="name">Full Name</label>
+          <input type="text" id="name" name="name" value="{{ form.get('name', '') }}" required placeholder="e.g. Priya Sharma">
+        </div>
+
+        <div class="form-group">
+          <label for="email">Work Email</label>
+          <input type="email" id="email" name="email" value="{{ form.get('email', '') }}" required placeholder="priya@company.local">
+        </div>
+
+        <div class="form-group">
+          <label for="job_title">Job Title (optional)</label>
+          <input type="text" id="job_title" name="job_title" value="{{ form.get('job_title', '') }}" placeholder="e.g. QA Automation Analyst">
+        </div>
+
+        <div class="form-group">
+          <label>Account Role</label>
+          <div class="role-selector">
+            <label class="role-option">
+              <input type="radio" name="role" value="tester" {% if form.get('role', 'tester') == 'tester' %}checked{% endif %}>
+              <div>
+                <strong style="font-size:0.88rem; display:block;">Tester / QA</strong>
+                <span class="text-soft" style="font-size:0.78rem;">Create reports, steps &amp; evidence</span>
+              </div>
+            </label>
+            <label class="role-option">
+              <input type="radio" name="role" value="developer" {% if form.get('role') == 'developer' %}checked{% endif %}>
+              <div>
+                <strong style="font-size:0.88rem; display:block;">Developer</strong>
+                <span class="text-soft" style="font-size:0.78rem;">Verify steps, debug &amp; resolve</span>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required minlength="6" placeholder="Min 6 characters">
+          </div>
+          <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" required minlength="6" placeholder="Repeat password">
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%;">Create Account</button>
+      </form>
+
+      <p class="text-muted" style="margin-top:1rem; font-size:0.88rem; text-align:center;">
+        Already registered? <a href="{{ url_for('auth.login') }}">Sign in instead</a>
+      </p>
+    </section>
+  </div>
+</div>
+{% endblock %}

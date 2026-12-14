@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block title %}Team Overview{% endblock %}
+{% block breadcrumb %}<span>ReproCase</span> / <strong>Team Overview</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Team Defect Overview</h1>
+    <p class="page-subtitle">Cross-project reproduction readiness and active triage workload.</p>
+  </div>
+  <div class="flex-row">
+    <a href="{{ url_for('reports.reports_home') }}" class="btn btn-secondary">Analytics &amp; Charts</a>
+    <a href="{{ url_for('bugs.report_bug') }}" class="btn btn-primary">+ Report New Bug</a>
+  </div>
+</div>
+
+<div class="kpi-grid">
+  <div class="kpi-card">
+    <span class="kpi-label">Total Defects</span>
+    <div class="kpi-value">{{ summary.total_bugs }}</div>
+    <span class="kpi-note">{{ summary.open_active_count }} currently open or active</span>
+  </div>
+  <div class="kpi-card kpi-sage">
+    <span class="kpi-label">Avg Completeness</span>
+    <div class="kpi-value">{{ summary.avg_confidence }}%</div>
+    <span class="kpi-note">{{ summary.high_clarity_count }} high-clarity cases (80%+)</span>
+  </div>
+  <div class="kpi-card kpi-amber">
+    <span class="kpi-label">Evidence Items</span>
+    <div class="kpi-value">{{ summary.total_evidence }}</div>
+    <span class="kpi-note">{{ summary.with_evidence }} bugs include attachments</span>
+  </div>
+  <div class="kpi-card kpi-rust">
+    <span class="kpi-label">Unable to Reproduce</span>
+    <div class="kpi-value">{{ summary.unable_count }}</div>
+    <span class="kpi-note">Needs tester clarification or logs</span>
+  </div>
+</div>
+
+<div class="dashboard-columns">
+  <section class="card">
+    <div class="card-header">
+      <h2>Recent Bug Reports</h2>
+      <a href="{{ url_for('bugs.list_bugs') }}" class="btn btn-ghost btn-sm">View all</a>
+    </div>
+    {% if recent_bugs %}
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Key</th>
+            <th>Title</th>
+            <th>Severity</th>
+            <th>Status</th>
+            <th>Clarity</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for bug in recent_bugs %}
+          <tr>
+            <td><a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="mono"><strong>{{ bug.display_key }}</strong></a></td>
+            <td>
+              <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.title }}</a>
+              <div class="text-soft" style="font-size:0.78rem;">{{ bug.project.project_name }}</div>
+            </td>
+            <td><span class="badge {{ severity_badge_class(bug.severity) }}">{{ bug.severity }}</span></td>
+            <td><span class="badge {{ status_badge_class(bug.status) }}">{{ bug.status }}</span></td>
+            <td><strong>{{ bug.confidence_score }}%</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="text-muted">No bugs recorded yet.</p>
+    {% endif %}
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Projects Health</h2>
+      <a href="{{ url_for('projects.list_projects') }}" class="btn btn-ghost btn-sm">All projects</a>
+    </div>
+    <div class="bar-chart-list">
+      {% for item in summary.projects_summary %}
+      <div>
+        <div class="bar-row-head">
+          <a href="{{ url_for('projects.project_details', project_id=item.project.id) }}"><strong>{{ item.project.project_name }}</strong></a>
+          <span class="text-muted">{{ item.open }} open / {{ item.total }} total · {{ item.avg_confidence }}% clarity</span>
+        </div>
+        <div class="meter-track">
+          <div class="meter-fill {{ 'sage' if item.avg_confidence >= 75 else ('amber' if item.avg_confidence >= 50 else 'rust') }}" data-progress-width="{{ item.avg_confidence }}" style="width:{{ item.avg_confidence }}%;"></div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+</div>
+{% endblock %}

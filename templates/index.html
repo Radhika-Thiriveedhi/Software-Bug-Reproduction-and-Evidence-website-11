@@ -1,0 +1,125 @@
+{% extends "base.html" %}
+{% set public_layout = true %}
+{% block title %}ReproCase — Structured Bug Reproduction{% endblock %}
+
+{% block public_content %}
+<header class="public-header">
+  <a href="{{ url_for('auth.index') }}" class="flex-row" style="color:var(--ink); font-weight:700; font-size:1.05rem;">
+    <img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="ReproCase mark">
+    <span>ReproCase</span>
+  </a>
+  <div class="flex-row">
+    {% if current_user.is_authenticated %}
+      <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary btn-sm">Open Workbench</a>
+    {% else %}
+      <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Sign In</a>
+      <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Create Account</a>
+    {% endif %}
+  </div>
+</header>
+
+<main class="public-container">
+  <section class="hero-grid">
+    <div>
+      <span class="eyebrow">Built for QA Engineers &amp; Developers</span>
+      <h1 class="hero-title">Turn vague defect tickets into crisp, reproducible evidence packs.</h1>
+      <p class="text-muted" style="font-size:1.05rem; max-width:56ch;">
+        Stop chasing messages like <em>"Login page is broken"</em>. ReproCase structures every report with ordered reproduction steps, expected vs. actual outcomes, environment profiles, and step-linked console logs or screenshots.
+      </p>
+
+      <div class="flex-row" style="margin-top:1.3rem;">
+        {% if current_user.is_authenticated %}
+          <a href="{{ url_for('bugs.report_bug') }}" class="btn btn-primary">Report a New Bug</a>
+          <a href="{{ url_for('bugs.list_bugs') }}" class="btn btn-secondary">Browse Bug Queue ({{ stats.total_bugs }})</a>
+        {% else %}
+          <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Enter Demo Workspace</a>
+          <a href="{{ url_for('auth.register') }}" class="btn btn-secondary">Register as QA or Developer</a>
+        {% endif %}
+      </div>
+
+      <div class="flex-row" style="margin-top:1.6rem; gap:1.5rem;">
+        <div>
+          <strong style="font-size:1.35rem;">{{ stats.total_projects }}</strong>
+          <div class="text-soft" style="font-size:0.82rem;">Tracked Projects</div>
+        </div>
+        <div>
+          <strong style="font-size:1.35rem;">{{ stats.total_bugs }}</strong>
+          <div class="text-soft" style="font-size:0.82rem;">Structured Reports</div>
+        </div>
+        <div>
+          <strong style="font-size:1.35rem; color:var(--sage);">{{ stats.high_clarity }}</strong>
+          <div class="text-soft" style="font-size:0.82rem;">High-Clarity Cases (80%+)</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card" style="border-top:4px solid var(--terracotta); margin-bottom:0;">
+      {% if sample_bug %}
+      <div class="flex-between" style="margin-bottom:0.65rem;">
+        <span class="mono" style="font-weight:700; color:var(--terracotta);">{{ sample_bug.display_key }}</span>
+        <span class="badge tone-sage">Completeness {{ sample_bug.confidence_score }}%</span>
+      </div>
+      <h3 style="margin-bottom:0.35rem;">{{ sample_bug.title }}</h3>
+      <p class="text-muted" style="font-size:0.86rem;">
+        {{ sample_bug.project.project_name }} ·
+        {% if sample_bug.primary_environment %}{{ sample_bug.primary_environment.summary }}{% endif %}
+      </p>
+
+      <div class="card-linen" style="margin:0.85rem 0; padding:0.75rem 0.9rem;">
+        <strong style="font-size:0.8rem; text-transform:uppercase; letter-spacing:0.05em;">Ordered Reproduction Steps</strong>
+        <ol style="margin:0.45rem 0 0 1.2rem; padding:0; font-size:0.88rem;">
+          {% for step in sample_bug.steps[:4] %}
+          <li style="margin-bottom:0.25rem;">
+            {{ step.instruction }}
+            {% if step.evidence_items %}
+              <span class="badge tone-terracotta" style="margin-left:0.3rem;">{{ step.evidence_items|length }} evidence</span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ol>
+      </div>
+
+      <div class="diff-grid">
+        <div class="diff-box diff-expected">
+          <span class="diff-label">Expected</span>
+          <span style="font-size:0.84rem;">{{ sample_bug.expected_result }}</span>
+        </div>
+        <div class="diff-box diff-actual">
+          <span class="diff-label">Actual</span>
+          <span style="font-size:0.84rem;">{{ sample_bug.actual_result }}</span>
+        </div>
+      </div>
+      {% else %}
+      <h3>Ready to track structured defects</h3>
+      <p class="text-muted">Sign in to log your first project and reproduction workflow.</p>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="feature-grid">
+    <div class="card">
+      <span class="badge tone-terracotta" style="margin-bottom:0.55rem;">Completeness Checker</span>
+      <h3>Reproduction Confidence Score</h3>
+      <p class="text-muted" style="font-size:0.9rem;">
+        Measures whether steps, expected vs. actual results, environment details, and supporting evidence are supplied — without falsely claiming the bug was reproduced.
+      </p>
+    </div>
+
+    <div class="card">
+      <span class="badge tone-amber" style="margin-bottom:0.55rem;">Step-Level Evidence</span>
+      <h3>Pin Logs &amp; Captures to Steps</h3>
+      <p class="text-muted" style="font-size:0.9rem;">
+        Attach screenshots, recordings, and console log files directly to Step #4 instead of dumping unnamed files at the bottom of a ticket.
+      </p>
+    </div>
+
+    <div class="card">
+      <span class="badge tone-sage" style="margin-bottom:0.55rem;">Offline Duplicate Finder</span>
+      <h3>Similar Bug Suggestions</h3>
+      <p class="text-muted" style="font-size:0.9rem;">
+        Uses fast Python text similarity across titles, modules, and descriptions to surface existing reports before duplicates enter triage.
+      </p>
+    </div>
+  </section>
+</main>
+{% endblock %}

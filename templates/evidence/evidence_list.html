@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Evidence Vault{% endblock %}
+{% block breadcrumb %}<span>ReproCase</span> / <strong>Evidence Vault</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Evidence Vault</h1>
+    <p class="page-subtitle">Screenshots, screen recordings, console logs, and attachments linked across bugs and steps.</p>
+  </div>
+</div>
+
+<section class="card">
+  <form method="get" action="{{ url_for('evidence.list_evidence') }}" class="flex-row">
+    <select name="type" style="max-width:220px;">
+      <option value="">All Evidence Types</option>
+      {% for ev_type in evidence_types %}
+        <option value="{{ ev_type }}" {% if selected_type == ev_type %}selected{% endif %}>{{ ev_type|title }}</option>
+      {% endfor %}
+    </select>
+    <select name="bug_id" style="max-width:320px;">
+      <option value="">All Bug Reports</option>
+      {% for b in bugs %}
+        <option value="{{ b.id }}" {% if selected_bug_id == b.id|string %}selected{% endif %}>{{ b.display_key }} — {{ b.title[:45] }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-secondary">Filter</button>
+    <a href="{{ url_for('evidence.list_evidence') }}" class="btn btn-ghost">Reset</a>
+  </form>
+</section>
+
+{% if items %}
+<div class="evidence-grid">
+  {% for ev in items %}
+  <div class="evidence-card">
+    <div class="evidence-thumb">
+      {% if ev.file_type == 'screenshot' %}
+        <img src="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id) }}" alt="{{ ev.file_name }}">
+      {% else %}
+        <span class="evidence-type-placeholder">{{ ev.file_type|upper }} · {{ ev.human_size }}</span>
+      {% endif %}
+    </div>
+    <div class="evidence-card-body">
+      <div class="flex-between">
+        <a href="{{ url_for('bugs.bug_details', bug_id=ev.bug_id) }}" class="mono"><strong>{{ ev.bug.display_key }}</strong></a>
+        {% if ev.step %}
+          <span class="badge tone-sage">Step #{{ ev.step.step_number }}</span>
+        {% else %}
+          <span class="badge tone-pewter">Overall Bug</span>
+        {% endif %}
+      </div>
+      <strong style="font-size:0.9rem; word-break:break-word;">{{ ev.file_name }}</strong>
+      {% if ev.caption %}
+        <p class="text-muted" style="font-size:0.8rem; margin:0;">{{ ev.caption }}</p>
+      {% endif %}
+      <div class="text-soft" style="font-size:0.76rem;">Uploaded by {{ ev.uploader.name }} · {{ time_ago(ev.uploaded_at) }}</div>
+      <div class="flex-between" style="margin-top:auto; padding-top:0.35rem;">
+        <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="btn btn-secondary btn-sm">Inspect</a>
+        <a href="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id, download=1) }}" class="btn btn-ghost btn-sm">Download</a>
+      </div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">
+  <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No evidence">
+  <h3>No evidence files match this filter</h3>
+  <p class="text-muted">Open a bug report to attach screenshots, console logs, or recordings.</p>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% set public_layout = not current_user.is_authenticated %}
+{% block title %}403 Forbidden{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:620px; margin:2.5rem auto; text-align:center; padding:2.2rem;">
+  <span class="badge tone-rust" style="margin-bottom:0.75rem;">403 · Access Restricted</span>
+  <h1>You do not have permission for this action</h1>
+  <p class="text-muted">Your current role (<strong>{{ current_user.role_label }}</strong>) cannot open this section.</p>
+  <a href="{{ url_for('dashboard.dashboard') }}" class="btn btn-primary">Return to Workbench</a>
+</div>
+{% endblock %}
+
+{% block public_content %}
+<div class="public-container" style="max-width:620px; text-align:center;">
+  <div class="card">
+    <span class="badge tone-rust" style="margin-bottom:0.75rem;">403 · Access Restricted</span>
+    <h1>Permission Denied</h1>
+    <p class="text-muted">Please sign in with an authorized account to view this resource.</p>
+    <a href="{{ url_for('auth.login') }}" class="btn btn-primary">Sign In</a>
+  </div>
+</div>
+{% endblock %}

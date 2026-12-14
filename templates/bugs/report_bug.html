@@ -1,0 +1,215 @@
+{% extends "base.html" %}
+{% block title %}Report Bug{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <strong>Report Defect</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Submit Structured Bug Report</h1>
+    <p class="page-subtitle">Capture exact steps, expected vs. actual outcomes, and environment details so developers can reproduce reliably.</p>
+  </div>
+</div>
+
+<form method="post" action="{{ url_for('bugs.report_bug') }}" data-bug-form>
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <div class="card">
+    <div class="flex-between" style="margin-bottom:0.45rem;">
+      <strong>Live Reproduction Completeness Estimate</strong>
+      <span class="mono" data-live-score>0%</span>
+    </div>
+    <div class="meter-track">
+      <div class="meter-fill rust" data-live-meter style="width:0%;"></div>
+    </div>
+    <p class="text-soft" style="font-size:0.82rem; margin:0.45rem 0 0;" data-live-hints>
+      Completeness reflects documentation readiness only — attach screenshots or logs after saving to reach 100%.
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>1. Core Defect Information</h2>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="project_id">Project *</label>
+        <select id="project_id" name="project_id" required>
+          <option value="">Select a project...</option>
+          {% for proj in projects %}
+            <option value="{{ proj.id }}" {% if form.get('project_id')|string == proj.id|string %}selected{% endif %}>{{ proj.project_name }} ({{ proj.project_key }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="affected_module">Affected Module / Screen</label>
+        <input type="text" id="affected_module" name="affected_module" value="{{ form.get('affected_module', '') }}" placeholder="e.g. Authentication / Login">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="title">Specific Bug Title *</label>
+      <input type="text" id="title" name="title" value="{{ form.get('title', '') }}" required placeholder="e.g. Login button not responding after entering valid credentials">
+      <span class="form-hint">Avoid vague titles like "Page broken". State what failed and under what action.</span>
+    </div>
+
+    <div class="duplicate-drawer hidden" data-duplicate-drawer data-endpoint="{{ url_for('bugs.check_duplicates_api') }}">
+      <strong style="font-size:0.88rem; color:#8b4e0b;">Potential Existing Duplicate Reports Found</strong>
+      <p class="text-muted" style="font-size:0.82rem; margin:0.2rem 0 0.5rem;">Check whether one of these existing issues already covers your defect:</p>
+      <div data-duplicate-list></div>
+    </div>
+
+    <div class="form-group" style="margin-top:0.85rem;">
+      <label for="description">Context &amp; Observed Behavior</label>
+      <textarea id="description" name="description" placeholder="Summarize what was happening, user state, and frequency (always, intermittent)...">{{ form.get('description', '') }}</textarea>
+    </div>
+
+    <div class="form-group">
+      <label for="preconditions">Preconditions (optional)</label>
+      <input type="text" id="preconditions" name="preconditions" value="{{ form.get('preconditions', '') }}" placeholder="e.g. Signed in as standard user with non-empty cart">
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="expected_result">Expected Result</label>
+        <textarea id="expected_result" name="expected_result" placeholder="What should happen when steps are executed?">{{ form.get('expected_result', '') }}</textarea>
+      </div>
+      <div class="form-group">
+        <label for="actual_result">Actual Result</label>
+        <textarea id="actual_result" name="actual_result" placeholder="What actually happened instead?">{{ form.get('actual_result', '') }}</textarea>
+      </div>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="severity">Severity</label>
+        <select id="severity" name="severity">
+          {% for sev in severities %}
+            <option value="{{ sev }}" {% if form.get('severity', 'Medium') == sev %}selected{% endif %}>{{ sev }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="priority">Priority</label>
+        <select id="priority" name="priority">
+          {% for pri in priorities %}
+            <option value="{{ pri }}" {% if form.get('priority', 'P3 - Normal') == pri %}selected{% endif %}>{{ pri }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+
+    {% if current_user.role in ('admin', 'developer') %}
+    <div class="form-group">
+      <label for="assignee_id">Assign Developer (optional)</label>
+      <select id="assignee_id" name="assignee_id">
+        <option value="">Leave unassigned for triage</option>
+        {% for dev in developers %}
+          <option value="{{ dev.id }}" {% if form.get('assignee_id')|string == dev.id|string %}selected{% endif %}>{{ dev.name }} ({{ dev.role_label }})</option>
+        {% endfor %}
+      </select>
+    </div>
+    {% endif %}
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>2. Ordered Reproduction Steps</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-add-step-row>+ Add Step</button>
+    </div>
+    <div data-step-builder>
+      {% if steps_input %}
+        {% for step in steps_input %}
+        <div class="step-builder-row" data-step-row>
+          <div class="step-builder-head">
+            <strong data-step-label>Step #{{ loop.index }}</strong>
+            <button type="button" class="btn btn-ghost btn-sm" data-remove-step-row>Remove</button>
+          </div>
+          <div class="form-group" style="margin-bottom:0.55rem;">
+            <label>Action Instruction</label>
+            <input type="text" name="step_instruction[]" value="{{ step.instruction }}" placeholder="Describe exact action...">
+          </div>
+          <div class="form-grid">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Step Expected Result (optional)</label>
+              <input type="text" name="step_expected[]" value="{{ step.expected_result }}" placeholder="What should happen after this step">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Test Data / Input (optional)</label>
+              <input type="text" name="step_data[]" value="{{ step.test_data }}" placeholder="e.g. username / sample payload">
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% else %}
+        {% for idx in range(1, 3) %}
+        <div class="step-builder-row" data-step-row>
+          <div class="step-builder-head">
+            <strong data-step-label>Step #{{ idx }}</strong>
+            <button type="button" class="btn btn-ghost btn-sm" data-remove-step-row>Remove</button>
+          </div>
+          <div class="form-group" style="margin-bottom:0.55rem;">
+            <label>Action Instruction</label>
+            <input type="text" name="step_instruction[]" placeholder="e.g. {% if idx == 1 %}Open the Employee Portal login view.{% else %}Enter valid credentials and click Login.{% endif %}">
+          </div>
+          <div class="form-grid">
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Step Expected Result (optional)</label>
+              <input type="text" name="step_expected[]" placeholder="What should happen after this step">
+            </div>
+            <div class="form-group" style="margin-bottom:0;">
+              <label>Test Data / Input (optional)</label>
+              <input type="text" name="step_data[]" placeholder="e.g. test@company.local">
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <h2>3. Environment Profile</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-detect-env>Auto-detect Current Browser &amp; OS</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="browser">Browser / Client</label>
+        <input type="text" id="browser" name="browser" value="{{ form.get('browser', '') }}" placeholder="e.g. Google Chrome">
+      </div>
+      <div class="form-group">
+        <label for="browser_version">Browser Version</label>
+        <input type="text" id="browser_version" name="browser_version" value="{{ form.get('browser_version', '') }}" placeholder="e.g. 131.0">
+      </div>
+      <div class="form-group">
+        <label for="os">Operating System</label>
+        <input type="text" id="os" name="os" value="{{ form.get('os', '') }}" placeholder="e.g. Windows 11, macOS 15, Ubuntu 24.04">
+      </div>
+      <div class="form-group">
+        <label for="device">Device Type</label>
+        <input type="text" id="device" name="device" value="{{ form.get('device', '') }}" placeholder="e.g. Desktop, Pixel 8, iPhone 15">
+      </div>
+      <div class="form-group">
+        <label for="app_version">App Version / Build Tag</label>
+        <input type="text" id="app_version" name="app_version" value="{{ form.get('app_version', '') }}" placeholder="e.g. 2.4.1">
+      </div>
+      <div class="form-group">
+        <label for="screen_resolution">Viewport / Screen Resolution</label>
+        <input type="text" id="screen_resolution" name="screen_resolution" value="{{ form.get('screen_resolution', '') }}" placeholder="e.g. 1920x1080">
+      </div>
+    </div>
+  </div>
+
+  <div class="flex-row">
+    <button type="submit" class="btn btn-primary">Save Bug Report &amp; Attach Evidence Next</button>
+    <a href="{{ url_for('bugs.list_bugs') }}" class="btn btn-secondary">Cancel</a>
+  </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('static', filename='js/reproduction_steps.js') }}"></script>
+<script src="{{ url_for('static', filename='js/environment.js') }}"></script>
+<script src="{{ url_for('static', filename='js/bug_form.js') }}"></script>
+{% endblock %}

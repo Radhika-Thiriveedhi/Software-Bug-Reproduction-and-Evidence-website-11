@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Reproduction Steps · {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Steps</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Reproduction Steps · {{ bug.display_key }}</h1>
+    <p class="page-subtitle">{{ bug.title }}</p>
+  </div>
+  <div class="flex-row">
+    <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary">Back to Dossier</a>
+    <a href="{{ url_for('reproduction.add_step_view', bug_id=bug.id) }}" class="btn btn-primary">+ Add Step</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="flex-between" style="margin-bottom:0.45rem;">
+    <strong>Completeness Score: {{ completeness.score }}% ({{ completeness.tier_label }})</strong>
+    <span class="text-soft" style="font-size:0.82rem;">{{ bug.steps|length }} steps defined</span>
+  </div>
+  <div class="meter-track">
+    <div class="meter-fill {{ completeness.tier_tone }}" style="width:{{ completeness.score }}%;"></div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <h2>Step Sequence</h2>
+    <a href="{{ url_for('reproduction.checklist', bug_id=bug.id) }}" class="btn btn-sage btn-sm">Open Verification Checklist</a>
+  </div>
+
+  {% if bug.steps %}
+  <div class="steps-list">
+    {% for step in bug.steps %}
+    <div class="step-card">
+      <div class="step-num-badge">{{ step.step_number }}</div>
+      <div>
+        <div style="font-weight:500;">{{ step.instruction }}</div>
+        {% if step.test_data %}
+          <div class="step-data-chip">Input: {{ step.test_data }}</div>
+        {% endif %}
+        {% if step.expected_result %}
+          <div class="step-expected">Expected: {{ step.expected_result }}</div>
+        {% endif %}
+        {% if step.evidence_items %}
+        <div class="step-evidence-strip">
+          {% for ev in step.evidence_items %}
+            <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="step-ev-chip">
+              <span>{{ ev.file_type|upper }}:</span> {{ ev.file_name }}
+            </a>
+          {% endfor %}
+        </div>
+        {% endif %}
+      </div>
+      <div class="step-controls">
+        {% if not loop.first %}
+        <form method="post" action="{{ url_for('reproduction.move_step_view', step_id=step.id, direction='up') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-sm" title="Move Up">&uarr;</button>
+        </form>
+        {% endif %}
+        {% if not loop.last %}
+        <form method="post" action="{{ url_for('reproduction.move_step_view', step_id=step.id, direction='down') }}" class="inline-form">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-ghost btn-sm" title="Move Down">&darr;</button>
+        </form>
+        {% endif %}
+        <a href="{{ url_for('evidence.upload_evidence', bug_id=bug.id, step_id=step.id) }}" class="btn btn-secondary btn-sm">+ Evidence</a>
+        <a href="{{ url_for('reproduction.edit_step_view', step_id=step.id) }}" class="btn btn-secondary btn-sm">Edit</a>
+        <form method="post" action="{{ url_for('reproduction.delete_step_view', step_id=step.id) }}" class="inline-form" data-confirm="Remove step #{{ step.step_number }} and renumber remaining steps?">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+        </form>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <div class="empty-state">
+    <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No steps yet">
+    <h3>No reproduction steps yet</h3>
+    <p class="text-muted">Break down the exact actions needed to observe this bug.</p>
+    <a href="{{ url_for('reproduction.add_step_view', bug_id=bug.id) }}" class="btn btn-primary">Add Step #1</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

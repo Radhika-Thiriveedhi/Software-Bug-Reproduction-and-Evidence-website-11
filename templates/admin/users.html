@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Admin · Team &amp; Roles{% endblock %}
+{% block breadcrumb %}<span>Admin</span> / <strong>Team &amp; Roles</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>User &amp; Role Administration</h1>
+    <p class="page-subtitle">Manage QA testers, developers, and administrator accounts across ReproCase.</p>
+  </div>
+</div>
+
+<div class="dashboard-columns">
+  <section class="card">
+    <div class="card-header"><h2>Team Directory ({{ users|length }})</h2></div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for user in users %}
+          <tr>
+            <td>
+              <strong>{{ user.name }}</strong>
+              <div class="text-soft" style="font-size:0.78rem;">{{ user.email }}{% if user.job_title %} · {{ user.job_title }}{% endif %}</div>
+            </td>
+            <td>
+              <form method="post" action="{{ url_for('admin.manage_users') }}" class="flex-row">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="update_role">
+                <input type="hidden" name="user_id" value="{{ user.id }}">
+                <select name="role" style="width:auto; padding:0.32rem 0.5rem; font-size:0.82rem;">
+                  {% for r in valid_roles %}
+                    <option value="{{ r }}" {% if user.role == r %}selected{% endif %}>{{ role_labels[r] }}</option>
+                  {% endfor %}
+                </select>
+                <button type="submit" class="btn btn-secondary btn-sm">Save</button>
+              </form>
+            </td>
+            <td>
+              <span class="badge {{ 'tone-sage' if user.is_active_account else 'tone-rust' }}">
+                {{ 'Active' if user.is_active_account else 'Deactivated' }}
+              </span>
+            </td>
+            <td>
+              {% if user.id != current_user.id %}
+              <form method="post" action="{{ url_for('admin.manage_users') }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="toggle_active">
+                <input type="hidden" name="user_id" value="{{ user.id }}">
+                <button type="submit" class="btn btn-ghost btn-sm">
+                  {{ 'Deactivate' if user.is_active_account else 'Activate' }}
+                </button>
+              </form>
+              {% else %}
+                <span class="text-soft" style="font-size:0.78rem;">Current session</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Add Team Member</h2></div>
+    <form method="post" action="{{ url_for('admin.manage_users') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="action" value="create_user">
+
+      <div class="form-group">
+        <label for="new_name">Full Name *</label>
+        <input type="text" id="new_name" name="name" required placeholder="e.g. Aarav Patel">
+      </div>
+      <div class="form-group">
+        <label for="new_email">Email *</label>
+        <input type="email" id="new_email" name="email" required placeholder="aarav@company.local">
+      </div>
+      <div class="form-group">
+        <label for="new_job">Job Title</label>
+        <input type="text" id="new_job" name="job_title" placeholder="e.g. QA Lead">
+      </div>
+      <div class="form-group">
+        <label for="new_role">Role</label>
+        <select id="new_role" name="role">
+          {% for r in valid_roles %}
+            <option value="{{ r }}">{{ role_labels[r] }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label for="new_password">Temporary Password *</label>
+        <input type="password" id="new_password" name="password" required minlength="6">
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;">Create Team Account</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

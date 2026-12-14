@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Edit Step #{{ step.step_number }} · {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <a href="{{ url_for('reproduction.manage_steps', bug_id=bug.id) }}">Steps</a> / <strong>Edit #{{ step.step_number }}</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Edit Step #{{ step.step_number }}</h1>
+    <p class="page-subtitle">{{ bug.display_key }} · {{ bug.title }}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:740px;">
+  <form method="post" action="{{ url_for('reproduction.edit_step_view', step_id=step.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="instruction">Action Instruction *</label>
+      <textarea id="instruction" name="instruction" required>{{ step.instruction }}</textarea>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="expected_result">Step Expected Result</label>
+        <input type="text" id="expected_result" name="expected_result" value="{{ step.expected_result }}">
+      </div>
+      <div class="form-group">
+        <label for="test_data">Test Data / Input</label>
+        <input type="text" id="test_data" name="test_data" value="{{ step.test_data }}">
+      </div>
+    </div>
+
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary">Save Step Changes</button>
+      <a href="{{ url_for('reproduction.manage_steps', bug_id=bug.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

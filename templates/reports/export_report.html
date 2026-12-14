@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+{% block title %}Export QA Reports{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('reports.reports_home') }}">Reports</a> / <strong>Export</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Export QA Defect Reports</h1>
+    <p class="page-subtitle">Generate structured CSV or JSON exports containing reproduction steps counts, environments, and completeness metrics.</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header"><h2>Generate New Export</h2></div>
+    <form method="post" action="{{ url_for('reports.export_report') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label for="project_id">Project Scope</label>
+        <select id="project_id" name="project_id">
+          <option value="">All Projects</option>
+          {% for proj in projects %}
+            <option value="{{ proj.id }}">{{ proj.project_name }} ({{ proj.project_key }})</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="format">Export File Format</label>
+        <select id="format" name="format">
+          <option value="csv">CSV Spreadsheet (.csv)</option>
+          <option value="json">Structured JSON (.json)</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Generate &amp; Download Export</button>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="card-header"><h2>Recent Generated Files</h2></div>
+    {% if existing_exports %}
+      <ul style="list-style:none; padding:0; margin:0;">
+        {% for f in existing_exports %}
+        <li class="flex-between" style="padding:0.5rem 0; border-bottom:1px solid var(--border); font-size:0.86rem;">
+          <span class="mono">{{ f.name }}</span>
+          <span class="text-soft">{{ (f.stat().st_size / 1024)|round(1) }} KB</span>
+        </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-muted">No report files exported yet.</p>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

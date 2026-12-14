@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}Bug Summary Report{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('reports.reports_home') }}">Reports</a> / <strong>Bug Summary</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Structured Bug Summary</h1>
+    <p class="page-subtitle">Audit-ready register of defects, step counts, environment coverage, and completeness scores.</p>
+  </div>
+  <div class="flex-row no-print">
+    <button type="button" onclick="window.print()" class="btn btn-secondary">Print Summary</button>
+    <a href="{{ url_for('reports.quick_download', fmt='csv', project_id=selected_project_id or '') }}" class="btn btn-primary">Download CSV</a>
+  </div>
+</div>
+
+<section class="card">
+  {% if summary.bugs %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Key</th>
+          <th>Title</th>
+          <th>Project</th>
+          <th>Severity</th>
+          <th>Status</th>
+          <th>Steps</th>
+          <th>Evidence</th>
+          <th>Environment</th>
+          <th>Clarity</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for bug in summary.bugs %}
+        <tr>
+          <td class="mono"><a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}"><strong>{{ bug.display_key }}</strong></a></td>
+          <td>{{ bug.title }}</td>
+          <td>{{ bug.project.project_name }}</td>
+          <td><span class="badge {{ severity_badge_class(bug.severity) }}">{{ bug.severity }}</span></td>
+          <td><span class="badge {{ status_badge_class(bug.status) }}">{{ bug.status }}</span></td>
+          <td>{{ bug.steps|length }}</td>
+          <td>{{ bug.evidence_items|length }}</td>
+          <td style="font-size:0.82rem;">{{ bug.primary_environment.summary if bug.primary_environment else '—' }}</td>
+          <td><strong>{{ bug.confidence_score }}%</strong></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="text-muted">No bug reports available for this summary.</p>
+  {% endif %}
+</section>
+{% endblock %}

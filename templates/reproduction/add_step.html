@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}Add Step · {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <a href="{{ url_for('reproduction.manage_steps', bug_id=bug.id) }}">Steps</a> / <strong>Add</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Add Reproduction Step</h1>
+    <p class="page-subtitle">{{ bug.display_key }} · {{ bug.title }}</p>
+  </div>
+</div>
+
+<div class="card" style="max-width:740px;">
+  <form method="post" action="{{ url_for('reproduction.add_step_view', bug_id=bug.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+    <div class="form-group">
+      <label for="instruction">Action Instruction *</label>
+      <textarea id="instruction" name="instruction" required placeholder="e.g. Click the Login button once after entering valid credentials.">{{ form.get('instruction', '') }}</textarea>
+    </div>
+
+    <div class="form-grid">
+      <div class="form-group">
+        <label for="expected_result">Step Expected Result (optional)</label>
+        <input type="text" id="expected_result" name="expected_result" value="{{ form.get('expected_result', '') }}" placeholder="e.g. User navigates to dashboard">
+      </div>
+      <div class="form-group">
+        <label for="test_data">Sample Input / Test Data (optional)</label>
+        <input type="text" id="test_data" name="test_data" value="{{ form.get('test_data', '') }}" placeholder="e.g. tester@company.local">
+      </div>
+    </div>
+
+    <div class="form-group" style="max-width:260px;">
+      <label for="position">Insert at Step Position (optional)</label>
+      <input type="number" id="position" name="position" min="1" max="{{ bug.steps|length + 1 }}" placeholder="Leave blank to append (#{{ bug.steps|length + 1 }})">
+    </div>
+
+    <div class="flex-row">
+      <button type="submit" class="btn btn-primary">Save Step</button>
+      <a href="{{ url_for('reproduction.manage_steps', bug_id=bug.id) }}" class="btn btn-secondary">Cancel</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

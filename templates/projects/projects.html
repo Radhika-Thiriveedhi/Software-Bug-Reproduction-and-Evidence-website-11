@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Projects{% endblock %}
+{% block breadcrumb %}<span>ReproCase</span> / <strong>Projects</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Tracked Software Projects</h1>
+    <p class="page-subtitle">Applications and services managed for structured defect reproduction.</p>
+  </div>
+  <div class="flex-row">
+    {% if show_archived %}
+      <a href="{{ url_for('projects.list_projects') }}" class="btn btn-secondary">Hide Archived</a>
+    {% else %}
+      <a href="{{ url_for('projects.list_projects', archived=1) }}" class="btn btn-secondary">Show Archived</a>
+    {% endif %}
+    {% if current_user.role == 'admin' %}
+      <a href="{{ url_for('projects.add_project') }}" class="btn btn-primary">+ Create Project</a>
+    {% endif %}
+  </div>
+</div>
+
+{% if project_cards %}
+<div class="grid-3">
+  {% for item in project_cards %}
+  {% set proj = item.project %}
+  <article class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+    <div>
+      <div class="flex-between" style="margin-bottom:0.5rem;">
+        <span class="badge tone-terracotta mono">{{ proj.project_key }}</span>
+        <span class="badge {{ 'tone-sage' if proj.status == 'Active' else 'tone-pewter' }}">{{ proj.status }}</span>
+      </div>
+      <h3><a href="{{ url_for('projects.project_details', project_id=proj.id) }}" style="color:var(--ink);">{{ proj.project_name }}</a></h3>
+      <p class="text-muted" style="font-size:0.88rem;">{{ proj.description or "No description provided." }}</p>
+    </div>
+
+    <div>
+      <div class="flex-between" style="font-size:0.82rem; margin:0.75rem 0 0.35rem;">
+        <span>Avg Clarity: <strong>{{ item.avg_confidence }}%</strong></span>
+        <span>{{ item.open_bugs }} open / {{ item.total_bugs }} bugs</span>
+      </div>
+      <div class="meter-track" style="margin-bottom:0.85rem;">
+        <div class="meter-fill {{ 'sage' if item.avg_confidence >= 75 else ('amber' if item.avg_confidence >= 50 else 'rust') }}" style="width:{{ item.avg_confidence }}%;"></div>
+      </div>
+      <div class="flex-between">
+        <span class="text-soft" style="font-size:0.8rem;">{{ proj.memberships|length }} team members</span>
+        <a href="{{ url_for('projects.project_details', project_id=proj.id) }}" class="btn btn-secondary btn-sm">Open Project</a>
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty-state">
+  <img src="{{ url_for('static', filename='images/empty-state.svg') }}" alt="No projects">
+  <h3>No projects found</h3>
+  <p class="text-muted">Administrators can create a project and assign QA testers and developers.</p>
+  {% if current_user.role == 'admin' %}
+    <a href="{{ url_for('projects.add_project') }}" class="btn btn-primary">Create First Project</a>
+  {% endif %}
+</div>
+{% endif %}
+{% endblock %}

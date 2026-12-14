@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Comments · {{ bug.display_key }}{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Discussion</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Investigation Thread · {{ bug.display_key }}</h1>
+    <p class="page-subtitle">{{ bug.title }}</p>
+  </div>
+  <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary">Back to Bug Dossier</a>
+</div>
+
+<div class="card">
+  <div class="comment-thread">
+    {% for item in bug.comments %}
+    <div class="comment-card comment-{{ 'status' if item.comment_type == 'status_note' else 'investigation' }}">
+      <div class="flex-between" style="margin-bottom:0.35rem;">
+        <div class="flex-row">
+          <strong>{{ item.author.name }}</strong>
+          <span class="badge tone-pewter">{{ item.author.role_label }}</span>
+          <span class="badge tone-amber">{{ item.type_label }}</span>
+        </div>
+        <span class="text-soft" style="font-size:0.8rem;">{{ format_datetime(item.created_at) }}</span>
+      </div>
+      <div style="white-space:pre-line;">{{ item.comment }}</div>
+    </div>
+    {% else %}
+    <p class="text-muted">No comments posted on this bug yet.</p>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="card" style="max-width:760px;">
+  <div class="card-header"><h2>Post New Investigation Note</h2></div>
+  <form method="post" action="{{ url_for('comments.bug_comments', bug_id=bug.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="form-group" style="max-width:280px;">
+      <label for="comment_type">Note Category</label>
+      <select id="comment_type" name="comment_type">
+        {% for val, label in comment_types %}
+          <option value="{{ val }}">{{ label }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="comment">Comment *</label>
+      <textarea id="comment" name="comment" required placeholder="Document root cause findings, missing steps, or verification notes..."></textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Submit Comment</button>
+  </form>
+</div>
+{% endblock %}

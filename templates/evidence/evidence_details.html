@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% block title %}{{ evidence.file_name }} · Evidence{% endblock %}
+{% block breadcrumb %}<a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>{{ evidence.file_name }}</strong>{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div class="flex-row" style="margin-bottom:0.35rem;">
+      <span class="badge tone-terracotta">{{ evidence.file_type|upper }}</span>
+      {% if evidence.step %}
+        <span class="badge tone-sage">Pinned to Step #{{ evidence.step.step_number }}</span>
+      {% else %}
+        <span class="badge tone-pewter">Overall Report</span>
+      {% endif %}
+      <span class="badge tone-pewter">{{ evidence.human_size }}</span>
+    </div>
+    <h1>{{ evidence.file_name }}</h1>
+    <p class="page-subtitle">
+      Attached to <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }} — {{ bug.title }}</a>
+      · Uploaded by <strong>{{ evidence.uploader.name }}</strong> on {{ format_datetime(evidence.uploaded_at) }}
+    </p>
+  </div>
+  <div class="flex-row">
+    <a href="{{ url_for('evidence.serve_evidence_file', evidence_id=evidence.id, download=1) }}" class="btn btn-primary btn-sm">Download Original</a>
+    <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="btn btn-secondary btn-sm">Back to Bug</a>
+    {% if current_user.role == 'admin' or current_user.id in (evidence.uploaded_by, bug.reporter_id) %}
+    <form method="post" action="{{ url_for('evidence.delete_evidence_view', evidence_id=evidence.id) }}" class="inline-form" data-confirm="Delete this evidence item permanently?">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-danger btn-sm">Delete</button>
+    </form>
+    {% endif %}
+  </div>
+</div>
+
+{% if evidence.caption %}
+<div class="card card-linen">
+  <strong>Context Note:</strong> {{ evidence.caption }}
+</div>
+{% endif %}
+
+<div class="card">
+  {% if evidence.file_type == 'screenshot' %}
+    <div class="evidence-preview-stage">
+      <img src="{{ url_for('evidence.serve_evidence_file', evidence_id=evidence.id) }}" alt="{{ evidence.file_name }}">
+    </div>
+  {% elif evidence.file_type == 'video' %}
+    <div class="evidence-preview-stage">
+      <video controls src="{{ url_for('evidence.serve_evidence_file', evidence_id=evidence.id) }}"></video>
+    </div>
+  {% elif log_lines %}
+    <div class="card-header">
+      <h2>Inline Log Viewer</h2>
+      <span class="text-soft" style="font-size:0.82rem;">Showing up to {{ log_lines|length }} lines</span>
+    </div>
+    <div class="log-viewer">
+      {% for line in log_lines %}
+      <div class="log-line {% if line.level == 'error' %}log-error{% elif line.level == 'warn' %}log-warn{% endif %}">
+        <span class="log-num">{{ line.number }}</span>
+        <span>{{ line.text }}</span>
+      </div>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="evidence-preview-stage">
+      <p class="text-muted">Binary attachment ({{ evidence.mime_type }}, {{ evidence.human_size }}).</p>
+      <a href="{{ url_for('evidence.serve_evidence_file', evidence_id=evidence.id, download=1) }}" class="btn btn-primary">Download File</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
