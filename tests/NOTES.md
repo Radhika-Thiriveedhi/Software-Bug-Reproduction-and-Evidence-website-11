@@ -6,3 +6,4 @@
 - Verified `test/reproduction-empty-instruction-blocked` in `tests/test_reproduction.py`.
 - Verified `test/admin-deactivated-user-login-blocked` in `tests/test_auth.py`.
 - Verified `test/register-duplicate-email-409` in `tests/test_auth.py`.
+- Verified `test/register-short-name-400` in `tests/test_auth.py`.
