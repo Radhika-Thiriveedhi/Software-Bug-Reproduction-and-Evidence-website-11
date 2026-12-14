@@ -39,3 +39,23 @@ def test_csv_export_neutralizes_injected_formula_title(client, app, sample_users
     res = client.get("/reports/download/csv")
     assert res.status_code == 200
     assert b"'=HYPERLINK" in res.data
+
+
+def test_evidence_file_download_applies_csp_sandbox_header(client, app, sample_users, sample_project):
+    from models import Bug, Evidence
+
+    login_client(client, 'tester@test.local')
+    report_bug_post(client, sample_project.id, 'Evidence sandbox header bug')
+    with app.app_context():
+        bid = Bug.query.first().id
+    up = client.post(
+        f'/bugs/{bid}/evidence/upload',
+        data={'file_type': 'log', 'evidence_file': (io.BytesIO(b'ERROR line 1\n'), 'console.log')},
+        content_type='multipart/form-data',
+        follow_redirects=True,
+    )
+    assert up.status_code == 200
+    with app.app_context():
+        eid = Evidence.query.first().id
+    fres = client.get(f'/evidence/{eid}/file')
+    assert fres.status_code == 200 and fres.headers.get('Content-Security-Policy') == 'sandbox'
