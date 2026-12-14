@@ -39,3 +39,7 @@ def test_tester_cannot_access_admin_users_console(client, sample_users):
     assert res.status_code == 403
     api_err = client.get("/admin/users", headers={"Accept": "application/json"})
     assert api_err.status_code in (403,)
+
+def test_demo_client_login_redirects_unauthenticated_api(client):
+    assert client.get('/api/projects/1/summary').status_code == 302
+    assert client.get('/api/bugs/filter').status_code == 302
