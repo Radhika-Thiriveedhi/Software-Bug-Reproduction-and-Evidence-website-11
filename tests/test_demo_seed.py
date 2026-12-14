@@ -43,3 +43,16 @@ def test_tester_cannot_access_admin_users_console(client, sample_users):
 def test_demo_client_login_redirects_unauthenticated_api(client):
     assert client.get('/api/projects/1/summary').status_code == 302
     assert client.get('/api/bugs/filter').status_code == 302
+
+def test_seed_sample_data_does_not_duplicate_records(tmp_path):
+    app = create_app(config_name='testing', seed_demo=False)
+    app.config.update(UPLOAD_FOLDER=tmp_path / 'u2', EXPORT_FOLDER=tmp_path / 'e2', INSTANCE_DIR=tmp_path / 'i2')
+    _ensure_runtime_directories(app)
+    with app.app_context():
+        seed_sample_data(app)
+        first = summarize_workspace_counts()
+        seed_sample_data(app)
+        second = summarize_workspace_counts()
+        assert first == second and first['users'] >= 3
+        db.session.remove()
+        db.drop_all()
