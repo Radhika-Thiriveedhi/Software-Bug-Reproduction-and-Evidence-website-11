@@ -9,6 +9,7 @@ from models.bug import Bug, BUG_STATUSES, SEVERITY_LEVELS
 from models.evidence import Evidence
 from models.project import Project
 from models.reproduction_step import ReproductionStep
+from utils.helpers import sanitize_csv_cell
 
 
 def build_analytics_summary(project_id: int | None = None) -> dict:
@@ -164,21 +165,21 @@ def export_report_file(fmt: str = "csv", project_id: int | None = None) -> tuple
     for b in bugs:
         writer.writerow(
             [
-                b.display_key,
-                b.title,
-                b.project.project_name if b.project else "",
-                b.affected_module,
-                b.severity,
-                b.priority,
-                b.status,
+                sanitize_csv_cell(b.display_key),
+                sanitize_csv_cell(b.title),
+                sanitize_csv_cell(b.project.project_name if b.project else ""),
+                sanitize_csv_cell(b.affected_module),
+                sanitize_csv_cell(b.severity),
+                sanitize_csv_cell(b.priority),
+                sanitize_csv_cell(b.status),
                 b.confidence_score,
                 len(b.steps),
                 len(b.evidence_items),
-                b.primary_environment.summary if b.primary_environment else "",
-                b.reporter.name if b.reporter else "",
-                b.assignee.name if b.assignee else "Unassigned",
-                b.expected_result,
-                b.actual_result,
+                sanitize_csv_cell(b.primary_environment.summary if b.primary_environment else ""),
+                sanitize_csv_cell(b.reporter.name if b.reporter else ""),
+                sanitize_csv_cell(b.assignee.name if b.assignee else "Unassigned"),
+                sanitize_csv_cell(b.expected_result),
+                sanitize_csv_cell(b.actual_result),
             ]
         )
     target.write_text(output.getvalue(), encoding="utf-8-sig")
