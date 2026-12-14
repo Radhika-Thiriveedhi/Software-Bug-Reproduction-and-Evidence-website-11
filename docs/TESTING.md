@@ -12,3 +12,4 @@ pytest -v
 - Covered `test/dup-high-confidence-counter` in `tests/test_duplicate_detection.py`.
 - Covered `test/utils-slugify-fallback` in `tests/test_helpers_extended.py`.
 - Covered `test/utils-truncate-bounds` in `tests/test_helpers_extended.py`.
+- Covered `test/config-testing-bypass` in `tests/test_config_audit.py`.
