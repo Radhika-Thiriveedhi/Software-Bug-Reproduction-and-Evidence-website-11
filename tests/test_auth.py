@@ -69,3 +69,10 @@ def test_count_unread_notifications_zero_default():
     from services.notification_service import count_unread_notifications
 
     assert count_unread_notifications(0) == 0
+
+def test_deactivated_user_cannot_sign_in(client, app, sample_users):
+    from extensions import db
+    sample_users['tester'].is_active_account = False
+    db.session.commit()
+    res = client.post('/login', data={'email': 'tester@test.local', 'password': 'Secret123'})
+    assert res.status_code == 403

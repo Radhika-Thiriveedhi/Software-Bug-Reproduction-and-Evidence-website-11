@@ -4,3 +4,4 @@
 - Verified `test/evidence-upload-invalid-ext` in `tests/test_evidence.py`.
 - Verified `test/evidence-empty-file-rejected` in `tests/test_evidence.py`.
 - Verified `test/reproduction-empty-instruction-blocked` in `tests/test_reproduction.py`.
+- Verified `test/admin-deactivated-user-login-blocked` in `tests/test_auth.py`.
