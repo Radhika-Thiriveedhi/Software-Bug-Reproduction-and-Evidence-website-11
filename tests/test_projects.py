@@ -53,3 +53,7 @@ def test_admin_can_edit_project(client, app, sample_users, sample_project):
 def test_non_admin_cannot_access_add_project_page(client, sample_users):
     login_client(client, 'dev@test.local')
     assert client.get('/projects/add').status_code == 403
+
+def test_list_projects_archived_query_flag(client, sample_users, sample_project):
+    login_client(client, 'tester@test.local')
+    assert client.get('/projects?archived=1').status_code == 200
