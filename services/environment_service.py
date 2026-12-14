@@ -26,3 +26,10 @@ def upsert_environment(bug, env_data: dict, commit: bool = True) -> Environment:
     if commit:
         db.session.commit()
     return env
+
+
+def has_complete_browser_os(env) -> bool:
+    """Return True when environment record identifies both browser and OS."""
+    if not env:
+        return False
+    return bool((env.browser or '').strip() and (env.os or '').strip())
