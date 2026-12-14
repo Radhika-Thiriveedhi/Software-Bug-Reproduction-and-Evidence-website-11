@@ -45,3 +45,8 @@ def test_json_report_download_valid_payload(client, app, sample_users, sample_pr
     report_bug_post(client, sample_project.id, 'JSON export smoke check title', severity='Medium')
     r = client.get('/reports/download/json')
     assert r.status_code == 200 and b'avg_confidence_score' in r.data
+
+def test_bug_dossier_and_project_summary_404(client, sample_users):
+    login_client(client, 'tester@test.local')
+    assert client.get('/api/bugs/999999/dossier').status_code == 404
+    assert client.get('/api/projects/999999/summary').status_code == 404
