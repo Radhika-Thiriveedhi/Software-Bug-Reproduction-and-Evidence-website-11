@@ -61,3 +61,13 @@ def test_admin_route_blocks_non_admin(client, sample_users):
     admin_res = client.get("/admin/users")
     assert admin_res.status_code == 200
     assert b"User &amp; Role Administration" in admin_res.data
+
+
+
+def test_security_response_headers_applied(client):
+    res = client.get("/")
+    assert res.status_code == 200
+    assert res.headers.get("X-Content-Type-Options") == "nosniff"
+    assert res.headers.get("X-Frame-Options") == "SAMEORIGIN"
+    assert res.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
+    assert "camera=()" in (res.headers.get("Permissions-Policy") or "")
