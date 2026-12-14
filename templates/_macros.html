@@ -1,0 +1,78 @@
+{% macro flash_messages_stack(messages, dismissible=true) -%}
+  {% if messages %}
+    <div class="flash-stack">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
+          <span>{{ message }}</span>
+          {% if dismissible %}
+            <button type="button" class="alert-dismiss" data-dismiss-alert aria-label="Dismiss">&times;</button>
+          {% endif %}
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{%- endmacro %}
+
+{% macro auth_shell_top(cta_href, cta_label, badge_class, badge_text, heading, lead_text, bullets) -%}
+  <div class="auth-page">
+    <header class="public-header">
+      <a href="{{ url_for('auth.index') }}" class="flex-row" style="color:var(--ink); font-weight:700;">
+        <img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="ReproCase mark">
+        <span>ReproCase</span>
+      </a>
+      <a href="{{ cta_href }}" class="btn btn-secondary btn-sm">{{ cta_label }}</a>
+    </header>
+    <div class="auth-container">
+      <section class="auth-showcase">
+        <span class="badge {{ badge_class }}" style="margin-bottom:0.8rem;">{{ badge_text }}</span>
+        <h2>{{ heading }}</h2>
+        <p style="color:#c9c1b4; font-size:0.94rem;">{{ lead_text }}</p>
+        <ul class="auth-checklist">
+          {% for b in bullets %}
+            <li><span class="auth-dot"></span><span>{{ b }}</span></li>
+          {% endfor %}
+        </ul>
+      </section>
+{%- endmacro %}
+
+{% macro table_head(columns) -%}
+  <thead>
+    <tr>
+      {% for col in columns %}<th>{{ col }}</th>{% endfor %}
+    </tr>
+  </thead>
+{%- endmacro %}
+
+{% macro bug_core_cells(bug, sev_cls, st_cls, include_project_sub=false) -%}
+  <td><a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="mono"><strong>{{ bug.display_key }}</strong></a></td>
+  <td>
+    <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.title }}</a>
+    {% if include_project_sub %}<div class="text-soft" style="font-size:0.78rem;">{{ bug.project.project_name }}</div>{% endif %}
+  </td>
+  <td><span class="badge {{ sev_cls }}">{{ bug.severity }}</span></td>
+  <td><span class="badge {{ st_cls }}">{{ bug.status }}</span></td>
+  <td><strong>{{ bug.confidence_score }}%</strong></td>
+{%- endmacro %}
+
+{% macro step_card_body(step, show_ev_badge=true) -%}
+  <div class="step-num-badge">{{ step.step_number }}</div>
+  <div>
+    <div style="font-weight:500;">{{ step.instruction }}</div>
+    {% if step.test_data %}<div class="step-data-chip">Input: {{ step.test_data }}</div>{% endif %}
+    {% if step.expected_result %}<div class="step-expected">Expected: {{ step.expected_result }}</div>{% endif %}
+    {% if step.evidence_items %}
+      <div class="step-evidence-strip">
+        {% for ev in step.evidence_items %}
+          <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="step-ev-chip">
+            {% if show_ev_badge %}
+              <span class="badge tone-{{ 'terracotta' if ev.file_type == 'screenshot' else ('amber' if ev.file_type == 'log' else 'pewter') }}">{{ ev.file_type }}</span>
+              <span>{{ ev.file_name }}</span>
+            {% else %}
+              <span>{{ ev.file_type|upper }}:</span> {{ ev.file_name }}
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{%- endmacro %}
