@@ -514,5 +514,26 @@ def seed_sample_data(app: Flask) -> None:
 
 app = create_app()
 
+def is_seed_populated() -> bool:
+    """Return True when default demo workspace users already exist."""
+    from models import User
+
+    return User.query.filter_by(email="tester@reprocase.local").first() is not None
+
+
 if __name__ == "__main__":
     app.run(debug=True)
+
+
+
+def summarize_workspace_counts() -> dict[str, int]:
+    """Return row counts across core ReproCase SQLite tables."""
+    from models import Bug, Evidence, Project, ReproductionStep, User
+
+    return {
+        "users": User.query.count(),
+        "projects": Project.query.count(),
+        "bugs": Bug.query.count(),
+        "steps": ReproductionStep.query.count(),
+        "evidence": Evidence.query.count(),
+    }
