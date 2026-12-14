@@ -172,3 +172,19 @@ def api_evidence_summary():
     for item in items:
         by_type[item.file_type] = by_type.get(item.file_type, 0) + 1
     return jsonify({"total": len(items), "by_type": by_type})
+
+
+
+@evidence_bp.route("/api/bugs/<int:bug_id>/evidence-coverage")
+@login_required
+def api_bug_evidence_coverage(bug_id: int):
+    """Return evidence type diversity and storage footprint for bug_id."""
+    from services.evidence_service import compute_bug_evidence_coverage, compute_total_evidence_bytes
+
+    bug = db.session.get(Bug, bug_id)
+    if not bug:
+        return jsonify({"error": "Bug not found"}), 404
+    cov = compute_bug_evidence_coverage(bug)
+    cov["bug_id"] = bug.id
+    cov["total_bytes"] = compute_total_evidence_bytes(bug.evidence_items)
+    return jsonify(cov)
