@@ -120,3 +120,14 @@ def test_empty_comment_post_returns_400(client, app, sample_users, sample_projec
         bid = Bug.query.first().id
     res = client.post(f'/bugs/{bid}/comments', data={'comment': ' '})
     assert res.status_code == 400
+
+def test_edit_bug_short_title_returns_400(client, app, sample_users, sample_project):
+    from models import Bug
+    from tests.conftest import report_bug_post
+
+    login_client(client, 'tester@test.local')
+    report_bug_post(client, sample_project.id, 'Editable title validation bug')
+    with app.app_context():
+        bid = Bug.query.first().id
+    res = client.post(f'/bugs/{bid}/edit', data={'title': 'Tiny'})
+    assert res.status_code == 400

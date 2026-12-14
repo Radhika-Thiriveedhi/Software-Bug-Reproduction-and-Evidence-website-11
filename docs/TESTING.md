@@ -20,3 +20,4 @@ pytest -v
 - Covered `test/reproduction-move-step-noop` in `tests/test_reproduction.py`.
 - Covered `test/projects-archive-toggle` in `tests/test_projects.py`.
 - Covered `test/comments-empty-body-400` in `tests/test_bugs.py`.
+- Covered `test/bugs-edit-short-title-400` in `tests/test_bugs.py`.
