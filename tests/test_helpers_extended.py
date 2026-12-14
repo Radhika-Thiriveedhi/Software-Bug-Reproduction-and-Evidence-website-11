@@ -37,3 +37,6 @@ def test_csv_cell_quotes_leading_whitespace_control_chars():
 
     assert sanitize_csv_cell('\tformula') == "'\tformula"
     assert sanitize_csv_cell('\rcmd') == "'\rcmd"
+
+def test_slugify_label_empty_fallback():
+    assert slugify_label('!!!', fallback='default-id') == 'default-id'
