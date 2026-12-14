@@ -86,3 +86,19 @@ def test_upload_disallowed_extension_rejected(client, app, sample_users, sample_
         content_type='multipart/form-data',
     )
     assert res.status_code == 400
+
+def test_upload_empty_file_rejected(client, app, sample_users, sample_project):
+    import io
+    from models import Bug
+    from tests.conftest import report_bug_post
+
+    login_client(client, 'tester@test.local')
+    report_bug_post(client, sample_project.id, 'Empty upload test bug')
+    with app.app_context():
+        bid = Bug.query.first().id
+    res = client.post(
+        f'/bugs/{bid}/evidence/upload',
+        data={'file_type': 'log', 'evidence_file': (io.BytesIO(b''), 'empty.log')},
+        content_type='multipart/form-data',
+    )
+    assert res.status_code == 400
