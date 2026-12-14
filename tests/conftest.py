@@ -68,3 +68,25 @@ def login_client(client, email: str, password: str = "Secret123"):
         data={"email": email, "password": password},
         follow_redirects=True,
     )
+
+
+
+def register_user(client, name: str, email: str, role: str = "tester", password: str = "Password123"):
+    """Submit /register form with matching password confirmation."""
+    return client.post(
+        "/register",
+        data={
+            "name": name,
+            "email": email,
+            "role": role,
+            "password": password,
+            "confirm_password": password,
+        },
+        follow_redirects=True,
+    )
+
+
+def report_bug_post(client, project_id: int, title: str, **extra):
+    """Submit minimal /bugs/report form with optional overrides."""
+    payload = {"project_id": str(project_id), "title": title, **extra}
+    return client.post("/bugs/report", data=payload, follow_redirects=True)

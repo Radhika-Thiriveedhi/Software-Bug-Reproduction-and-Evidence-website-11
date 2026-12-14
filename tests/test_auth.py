@@ -1,19 +1,9 @@
 from models.user import User
-from tests.conftest import login_client
+from tests.conftest import login_client, register_user
 
 
 def test_register_and_login_tester(client, app):
-    res = client.post(
-        "/register",
-        data={
-            "name": "Priya QA",
-            "email": "priya@example.com",
-            "role": "tester",
-            "password": "Password123",
-            "confirm_password": "Password123",
-        },
-        follow_redirects=True,
-    )
+    res = register_user(client, "Priya QA", "priya@example.com", "tester")
     assert res.status_code == 200
     assert b"Tester Workbench" in res.data
 
@@ -24,17 +14,7 @@ def test_register_and_login_tester(client, app):
 
 
 def test_self_registration_cannot_assign_admin_role(client, app):
-    res = client.post(
-        "/register",
-        data={
-            "name": "Sneaky User",
-            "email": "sneaky@example.com",
-            "role": "admin",
-            "password": "Password123",
-            "confirm_password": "Password123",
-        },
-        follow_redirects=True,
-    )
+    res = register_user(client, "Sneaky User", "sneaky@example.com", "admin")
     assert res.status_code == 200
     with app.app_context():
         user = User.query.filter_by(email="sneaky@example.com").first()
