@@ -57,3 +57,8 @@ def test_bugs_directory_search_query_renders(client, app, sample_users, sample_p
     report_bug_post(client, sample_project.id, 'Searchable Timeout Defect')
     res = client.get('/bugs?q=Timeout&severity=Medium')
     assert res.status_code == 200 and b'Searchable Timeout Defect' in res.data
+
+def test_403_template_renders_cleanly_for_tester(client, sample_users):
+    login_client(client, 'tester@test.local')
+    res = client.get('/admin/activity')
+    assert res.status_code == 403 and b'403' in res.data
