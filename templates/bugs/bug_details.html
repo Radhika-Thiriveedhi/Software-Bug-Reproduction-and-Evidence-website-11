@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import step_card_body %}
 {% block title %}{{ bug.display_key }} · {{ bug.title }}{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <strong>{{ bug.display_key }}</strong>{% endblock %}
 
@@ -63,27 +64,7 @@
       <div class="steps-list">
         {% for step in bug.steps %}
         <div class="step-card">
-          <div class="step-num-badge">{{ step.step_number }}</div>
-          <div>
-            <div style="font-weight:500;">{{ step.instruction }}</div>
-            {% if step.test_data %}
-              <div class="step-data-chip">Input: {{ step.test_data }}</div>
-            {% endif %}
-            {% if step.expected_result %}
-              <div class="step-expected">Expected: {{ step.expected_result }}</div>
-            {% endif %}
-
-            {% if step.evidence_items %}
-            <div class="step-evidence-strip">
-              {% for ev in step.evidence_items %}
-                <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="step-ev-chip">
-                  <span class="badge tone-{{ 'terracotta' if ev.file_type == 'screenshot' else ('amber' if ev.file_type == 'log' else 'pewter') }}">{{ ev.file_type }}</span>
-                  <span>{{ ev.file_name }}</span>
-                </a>
-              {% endfor %}
-            </div>
-            {% endif %}
-          </div>
+          {{ step_card_body(step, show_ev_badge=true) }}
           <div class="step-controls">
             <a href="{{ url_for('evidence.upload_evidence', bug_id=bug.id, step_id=step.id) }}" class="btn btn-ghost btn-sm" title="Attach file to this step">+ Evidence</a>
           </div>
