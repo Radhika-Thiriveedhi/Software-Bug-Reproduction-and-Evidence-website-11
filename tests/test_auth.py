@@ -71,3 +71,15 @@ def test_security_response_headers_applied(client):
     assert res.headers.get("X-Frame-Options") == "SAMEORIGIN"
     assert res.headers.get("Cross-Origin-Opener-Policy") == "same-origin"
     assert "camera=()" in (res.headers.get("Permissions-Policy") or "")
+
+
+
+def test_login_rejects_backslash_and_external_next_redirects(client, sample_users):
+    res = client.post(
+        "/login?next=/\\evil.example",
+        data={"email": "tester@test.local", "password": "Secret123"},
+        follow_redirects=False,
+    )
+    assert res.status_code == 302
+    assert "evil.example" not in res.headers["Location"]
+    assert "/dashboard" in res.headers["Location"]
