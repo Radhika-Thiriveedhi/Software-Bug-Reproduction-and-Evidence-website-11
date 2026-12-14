@@ -102,3 +102,8 @@ def test_upload_empty_file_rejected(client, app, sample_users, sample_project):
         content_type='multipart/form-data',
     )
     assert res.status_code == 400
+
+def test_evidence_details_and_file_missing_return_404(client, sample_users):
+    login_client(client, 'tester@test.local')
+    assert client.get('/evidence/999999').status_code == 404
+    assert client.get('/evidence/999999/file').status_code == 404
