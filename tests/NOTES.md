@@ -11,3 +11,4 @@
 - Verified `test/bug-edit-permission-boundaries` in `tests/test_bugs.py`.
 - Verified `test/duplicate-api-blank-input-empty` in `tests/test_duplicate_detection.py`.
 - Verified `test/bug-status-invalid-status-raises` in `tests/test_bug_status.py`.
+- Verified `test/helpers-anonymous-redirect-guard` in `tests/test_security_hardening.py`.
