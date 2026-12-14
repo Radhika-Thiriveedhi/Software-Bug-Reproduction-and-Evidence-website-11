@@ -49,3 +49,13 @@ def is_valid_repo_url(url: str | None) -> bool:
     if not clean:
         return True
     return clean.startswith("https://") or clean.startswith("http://")
+
+
+
+def is_valid_confidence_threshold(value: str | int | None) -> bool:
+    """Verify confidence score threshold integers stay inside [0, 100]."""
+    try:
+        num = int(value)
+    except (TypeError, ValueError):
+        return False
+    return 0 <= num <= 100
