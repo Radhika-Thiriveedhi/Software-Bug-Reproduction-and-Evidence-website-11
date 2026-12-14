@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -174,4 +174,21 @@ def checklist(bug_id: int):
         "reproduction/reproduction_checklist.html",
         bug=bug,
         completeness=completeness,
+    )
+
+
+
+@reproduction_bp.route("/api/reproduction/stats")
+@login_required
+def api_reproduction_stats():
+    """Return aggregate reproduction step coverage metrics across bugs."""
+    total_bugs = Bug.query.count()
+    total_steps = ReproductionStep.query.count()
+    avg_steps = round(total_steps / total_bugs, 2) if total_bugs else 0.0
+    return jsonify(
+        {
+            "total_bugs": total_bugs,
+            "total_steps": total_steps,
+            "avg_steps_per_bug": avg_steps,
+        }
     )
