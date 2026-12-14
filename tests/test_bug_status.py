@@ -117,3 +117,11 @@ def test_developer_workflow_assignment_checklist_status_and_reports(
         admin_res = client.get(admin_path)
         assert admin_res.status_code == 200, f"Unexpected status on {admin_path}"
 
+
+
+def test_is_resolved_status_predicate():
+    from services.bug_status_service import is_resolved_status
+
+    assert is_resolved_status('Fixed') is True
+    assert is_resolved_status('Closed') is True
+    assert is_resolved_status('Open') is False
