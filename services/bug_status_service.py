@@ -126,3 +126,8 @@ def assign_bug(bug, assignee_id: int | None, actor: User, note: str = "") -> Use
 
     db.session.commit()
     return new_assignee
+
+
+def is_resolved_status(status: str | None) -> bool:
+    """Return True when bug status indicates resolution (Fixed or Closed)."""
+    return (status or '').strip() in ('Fixed', 'Closed')
