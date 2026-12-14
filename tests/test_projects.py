@@ -49,3 +49,7 @@ def test_admin_can_edit_project(client, app, sample_users, sample_project):
     )
     assert res.status_code == 200
     assert b"Employee Portal v2" in res.data
+
+def test_non_admin_cannot_access_add_project_page(client, sample_users):
+    login_client(client, 'dev@test.local')
+    assert client.get('/projects/add').status_code == 403
