@@ -35,9 +35,12 @@ def status_badge_class(status: str) -> str:
 
 
 def is_safe_redirect_url(target: str | None) -> bool:
-    """Ensure post-login redirects remain strictly on the current host."""
-    if not target:
+    """Ensure redirects stay strictly on the current origin without backslash tricks."""
+    if not target or not isinstance(target, str):
+        return False
+    cleaned = target.strip()
+    if not cleaned.startswith("/") or cleaned.startswith("//") or "\\" in cleaned:
         return False
     ref_url = urlparse(request.host_url)
-    test_url = urlparse(urljoin(request.host_url, target))
+    test_url = urlparse(urljoin(request.host_url, cleaned))
     return test_url.scheme in ("http", "https") and ref_url.netloc == test_url.netloc
