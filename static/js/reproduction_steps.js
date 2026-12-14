@@ -37,26 +37,39 @@ document.addEventListener("DOMContentLoaded", () => {
     const row = document.createElement("div");
     row.className = "step-builder-row";
     row.setAttribute("data-step-row", "");
-    row.innerHTML = `
-      <div class="step-builder-head">
-        <strong data-step-label>Step</strong>
-        <button type="button" class="btn btn-ghost btn-sm" data-remove-step-row>Remove</button>
-      </div>
-      <div class="form-group" style="margin-bottom:0.55rem;">
-        <label>Action Instruction</label>
-        <input type="text" name="step_instruction[]" placeholder="Describe the exact user action...">
-      </div>
-      <div class="form-grid">
-        <div class="form-group" style="margin-bottom:0;">
-          <label>Step Expected Result (optional)</label>
-          <input type="text" name="step_expected[]" placeholder="What should happen after this step">
-        </div>
-        <div class="form-group" style="margin-bottom:0;">
-          <label>Test Data / Input (optional)</label>
-          <input type="text" name="step_data[]" placeholder="e.g. promo code SAVE20">
-        </div>
-      </div>
-    `;
+    const head = document.createElement("div");
+    head.className = "step-builder-head";
+    const lbl = document.createElement("strong");
+    lbl.setAttribute("data-step-label", "");
+    lbl.textContent = "Step";
+    const rmBtn = document.createElement("button");
+    rmBtn.type = "button";
+    rmBtn.className = "btn btn-ghost btn-sm";
+    rmBtn.setAttribute("data-remove-step-row", "");
+    rmBtn.textContent = "Remove";
+    head.append(lbl, rmBtn);
+
+    const makeField = (labelText, name, placeholder, mb) => {
+      const grp = document.createElement("div");
+      grp.className = "form-group";
+      grp.style.marginBottom = mb;
+      const label = document.createElement("label");
+      label.textContent = labelText;
+      const input = document.createElement("input");
+      input.type = "text";
+      input.name = name;
+      input.placeholder = placeholder;
+      grp.append(label, input);
+      return grp;
+    };
+
+    const grid = document.createElement("div");
+    grid.className = "form-grid";
+    grid.append(
+      makeField("Step Expected Result (optional)", "step_expected[]", "What should happen after this step", "0"),
+      makeField("Test Data / Input (optional)", "step_data[]", "e.g. promo code SAVE20", "0")
+    );
+    row.append(head, makeField("Action Instruction", "step_instruction[]", "Describe the exact user action...", "0.55rem"), grid);
     container.appendChild(row);
     attachRowEvents(row);
     renumberRows();
