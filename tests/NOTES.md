@@ -2,3 +2,4 @@
 
 - Verified `test/bug-dossier-404-check` in `tests/test_api_endpoints.py`.
 - Verified `test/evidence-upload-invalid-ext` in `tests/test_evidence.py`.
+- Verified `test/evidence-empty-file-rejected` in `tests/test_evidence.py`.
