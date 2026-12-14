@@ -38,3 +38,10 @@ def test_project_bug_evidence_and_notification_apis(client, app, sample_users, s
 
     ns = client.get("/api/notifications/summary")
     assert ns.status_code == 200 and "unread" in ns.get_json()
+
+
+def test_json_report_download_valid_payload(client, app, sample_users, sample_project):
+    login_client(client, 'tester@test.local')
+    report_bug_post(client, sample_project.id, 'JSON export smoke check title', severity='Medium')
+    r = client.get('/reports/download/json')
+    assert r.status_code == 200 and b'avg_confidence_score' in r.data
