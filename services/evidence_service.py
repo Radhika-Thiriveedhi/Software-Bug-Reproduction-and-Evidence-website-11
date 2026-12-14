@@ -92,3 +92,9 @@ def compute_bug_evidence_coverage(bug) -> dict:
         "has_log": has_log,
         "has_visual": has_visual,
     }
+
+
+
+def compute_total_evidence_bytes(evidence_list: list) -> int:
+    """Sum stored artifact sizes safely across evidence items."""
+    return sum(max(0, int(getattr(ev, "file_size", 0) or 0)) for ev in evidence_list)
