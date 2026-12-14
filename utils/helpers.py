@@ -55,3 +55,30 @@ def sanitize_csv_cell(value) -> str:
     if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
         return "'" + text
     return text
+
+
+
+def clamp_percentage(value: int | float) -> int:
+    """Clamp any numeric score into inclusive [0, 100]."""
+    try:
+        num = float(value)
+    except (TypeError, ValueError):
+        return 0
+    return max(0, min(100, int(round(num))))
+
+
+def truncate_summary(text: str | None, limit: int = 90) -> str:
+    """Truncate text cleanly with ellipsis when exceeding limit."""
+    clean = (text or "").strip()
+    if limit < 4 or len(clean) <= limit:
+        return clean
+    return clean[: limit - 3].rstrip() + "..."
+
+
+
+def slugify_label(value: str | None, fallback: str = "report") -> str:
+    """Convert text into lowercase ASCII kebab-case identifier."""
+    import re
+
+    cleaned = re.sub(r"[^a-z0-9]+", "-", (value or "").strip().lower()).strip("-")
+    return cleaned or fallback
