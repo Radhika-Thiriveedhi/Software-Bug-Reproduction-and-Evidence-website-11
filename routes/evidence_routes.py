@@ -178,7 +178,7 @@ def api_evidence_summary():
 @evidence_bp.route("/api/bugs/<int:bug_id>/evidence-coverage")
 @login_required
 def api_bug_evidence_coverage(bug_id: int):
-    """Return evidence type diversity and storage footprint for bug_id."""
+    """Expose step-linked coverage, visual/log presence, and storage bytes for a bug."""
     from services.evidence_service import compute_bug_evidence_coverage, compute_total_evidence_bytes
 
     bug = db.session.get(Bug, bug_id)
