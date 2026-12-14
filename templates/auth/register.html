@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import auth_shell_top, flash_messages_stack %}
 {% set public_layout = true %}
 {% block title %}Create Account{% endblock %}
 
@@ -7,43 +8,24 @@
 {% endblock %}
 
 {% block public_content %}
-<div class="auth-page">
-  <header class="public-header">
-    <a href="{{ url_for('auth.index') }}" class="flex-row" style="color:var(--ink); font-weight:700;">
-      <img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="ReproCase mark">
-      <span>ReproCase</span>
-    </a>
-    <a href="{{ url_for('auth.login') }}" class="btn btn-secondary btn-sm">Sign In</a>
-  </header>
-
-  <div class="auth-container">
-    <section class="auth-showcase">
-      <span class="badge tone-sage" style="margin-bottom:0.8rem;">Role-Based Access</span>
-      <h2>Choose how you contribute to bug reproduction.</h2>
-      <p style="color:#c9c1b4; font-size:0.94rem;">
-        Create your ReproCase profile as a QA Tester or Software Developer. Administrators manage workspace promotions and project permissions.
-      </p>
-      <ul class="auth-checklist">
-        <li><span class="auth-dot"></span><span>Structured defect templates prevent incomplete handoffs.</span></li>
-        <li><span class="auth-dot"></span><span>Real-time similarity detection catches duplicate tickets early.</span></li>
-        <li><span class="auth-dot"></span><span>Full timeline history tracks every edit, assignment, and verification run.</span></li>
-      </ul>
-    </section>
-
+{{ auth_shell_top(
+  url_for('auth.login'),
+  'Sign In',
+  'tone-sage',
+  'Role-Based Access',
+  'Choose how you contribute to bug reproduction.',
+  'Create your ReproCase profile as a QA Tester or Software Developer. Administrators manage workspace promotions and project permissions.',
+  [
+    'Structured defect templates prevent incomplete handoffs.',
+    'Real-time similarity detection catches duplicate tickets early.',
+    'Full timeline history tracks every edit, assignment, and verification run.'
+  ]
+) }}
     <section class="auth-card">
       <h1 style="font-size:1.45rem;">Create your account</h1>
-      <p class="text-muted" style="font-size:0.9rem; margin-bottom:1rem;">Join your engineering &amp; QA team.</p>
-
+      <p class="text-muted" style="font-size:0.9rem; margin-bottom:1rem;">Join your engineering & QA team.</p>
       {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        <div class="flash-stack">
-          {% for category, message in messages %}
-          <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
-            <span>{{ message }}</span>
-          </div>
-          {% endfor %}
-        </div>
-        {% endif %}
+        {{ flash_messages_stack(messages, dismissible=false) }}
       {% endwith %}
 
       <form method="post" action="{{ url_for('auth.register') }}">

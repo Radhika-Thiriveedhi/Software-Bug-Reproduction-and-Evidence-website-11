@@ -1,3 +1,4 @@
+{% from '_macros.html' import flash_messages_stack %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -161,16 +162,7 @@
 
       <main class="page-content">
         {% with messages = get_flashed_messages(with_categories=true) %}
-          {% if messages %}
-          <div class="flash-stack">
-            {% for category, message in messages %}
-            <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
-              <span>{{ message }}</span>
-              <button type="button" class="alert-dismiss" data-dismiss-alert aria-label="Dismiss">&times;</button>
-            </div>
-            {% endfor %}
-          </div>
-          {% endif %}
+          {{ flash_messages_stack(messages, dismissible=true) }}
         {% endwith %}
 
         {% block content %}{% endblock %}
