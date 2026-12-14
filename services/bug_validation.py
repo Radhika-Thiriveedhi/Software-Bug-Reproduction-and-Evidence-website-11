@@ -154,3 +154,8 @@ def calculate_confidence_score(bug) -> int:
     summary = evaluate_bug_completeness(bug)
     bug.confidence_score = summary["score"]
     return summary["score"]
+
+
+def is_minimum_viable_bug_title(title: str | None) -> bool:
+    """Return True when cleaned bug title meets minimum 6-char threshold."""
+    return len((title or '').strip()) >= 6
