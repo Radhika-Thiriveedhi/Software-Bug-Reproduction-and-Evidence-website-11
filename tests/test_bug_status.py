@@ -125,3 +125,15 @@ def test_is_resolved_status_predicate():
     assert is_resolved_status('Fixed') is True
     assert is_resolved_status('Closed') is True
     assert is_resolved_status('Open') is False
+
+def test_change_bug_status_rejects_unsupported_state(app, sample_users, sample_project):
+    import pytest
+    from extensions import db
+    from models import Bug
+    from services.bug_status_service import change_bug_status
+
+    bug = Bug(project_id=sample_project.id, bug_code='EMP-901', title='Invalid state test', reporter_id=sample_users['tester'].id)
+    db.session.add(bug)
+    db.session.commit()
+    with pytest.raises(ValueError):
+        change_bug_status(bug, 'NonExistentStatus', sample_users['developer'])
