@@ -31,3 +31,9 @@ def test_date_formatting_and_validators():
     assert validate_password("123")[0] is False
     assert validate_project_key("", "Employee Portal") == "EP"
     assert clean_text("  abc  ", 2) == "ab"
+
+def test_csv_cell_quotes_leading_whitespace_control_chars():
+    from utils.helpers import sanitize_csv_cell
+
+    assert sanitize_csv_cell('\tformula') == "'\tformula"
+    assert sanitize_csv_cell('\rcmd') == "'\rcmd"

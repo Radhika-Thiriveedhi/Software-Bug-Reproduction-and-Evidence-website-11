@@ -15,3 +15,4 @@
 - Verified `test/api-evidence-filtered-by-bug` in `tests/test_api_endpoints.py`.
 - Verified `test/demo-seed-client-health` in `tests/test_demo_seed.py`.
 - Verified `test/templates-bug-list-search` in `tests/test_templates_render.py`.
+- Verified `test/helpers-csv-tab-cr-quoting` in `tests/test_helpers_extended.py`.
