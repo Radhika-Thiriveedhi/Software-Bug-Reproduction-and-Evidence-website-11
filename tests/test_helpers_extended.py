@@ -40,3 +40,6 @@ def test_csv_cell_quotes_leading_whitespace_control_chars():
 
 def test_slugify_label_empty_fallback():
     assert slugify_label('!!!', fallback='default-id') == 'default-id'
+
+def test_truncate_summary_small_limit():
+    assert truncate_summary('abcdef', limit=3) == 'abcdef'
