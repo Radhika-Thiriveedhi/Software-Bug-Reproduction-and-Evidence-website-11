@@ -11,6 +11,24 @@ from utils.file_handler import (
 from utils.validators import clean_text
 
 
+def _record_evidence_event(bug, details: str, actor_id: int | None) -> None:
+    db.session.flush()
+    db.session.expire(bug, ["evidence_items"])
+    calculate_confidence_score(bug)
+    if actor_id:
+        db.session.add(
+            BugHistory(
+                bug_id=bug.id,
+                action_type="evidence_uploaded",
+                old_status=bug.status,
+                new_status=bug.status,
+                details=details,
+                changed_by=actor_id,
+            )
+        )
+    db.session.commit()
+
+
 def attach_evidence(
     bug,
     file_storage,
@@ -45,22 +63,8 @@ def attach_evidence(
         uploaded_by=uploaded_by,
     )
     db.session.add(evidence)
-    db.session.flush()
-    db.session.expire(bug, ["evidence_items"])
-    calculate_confidence_score(bug)
-
     scope_desc = f"step #{step.step_number}" if step else "overall report"
-    db.session.add(
-        BugHistory(
-            bug_id=bug.id,
-            action_type="evidence_uploaded",
-            old_status=bug.status,
-            new_status=bug.status,
-            details=f"Attached {file_meta['file_type']} '{file_meta['file_name']}' to {scope_desc}.",
-            changed_by=uploaded_by,
-        )
-    )
-    db.session.commit()
+    _record_evidence_event(bug, f"Attached {file_meta['file_type']} '{file_meta['file_name']}' to {scope_desc}.", uploaded_by)
     return evidence
 
 
@@ -71,20 +75,5 @@ def remove_evidence(evidence: Evidence, actor_id: int | None = None) -> None:
     rel_path = evidence.file_path
 
     db.session.delete(evidence)
-    db.session.flush()
-    db.session.expire(bug, ["evidence_items"])
-    calculate_confidence_score(bug)
-
-    if actor_id:
-        db.session.add(
-            BugHistory(
-                bug_id=bug.id,
-                action_type="evidence_uploaded",
-                old_status=bug.status,
-                new_status=bug.status,
-                details=f"Removed evidence '{file_name}'.",
-                changed_by=actor_id,
-            )
-        )
-    db.session.commit()
+    _record_evidence_event(bug, f"Removed evidence '{file_name}'.", actor_id)
     delete_uploaded_file(rel_path)

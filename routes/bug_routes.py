@@ -14,6 +14,18 @@ from utils.decorators import developer_or_admin_required
 bug_bp = Blueprint("bugs", __name__)
 
 
+def _render_edit_bug(bug, projects, status_code: int = 200):
+    rendered = render_template(
+        "bugs/edit_bug.html",
+        bug=bug,
+        projects=projects,
+        severities=SEVERITY_LEVELS,
+        priorities=PRIORITY_LEVELS,
+        statuses=BUG_STATUSES,
+    )
+    return (rendered, status_code) if status_code != 200 else rendered
+
+
 def _parse_steps_from_form(form) -> list[dict]:
     instructions = form.getlist("step_instruction[]")
     expected_results = form.getlist("step_expected[]")
@@ -201,17 +213,7 @@ def edit_bug(bug_id: int):
         title = (request.form.get("title") or "").strip()
         if len(title) < 6:
             flash("Bug title must be at least 6 characters.", "error")
-            return (
-                render_template(
-                    "bugs/edit_bug.html",
-                    bug=bug,
-                    projects=projects,
-                    severities=SEVERITY_LEVELS,
-                    priorities=PRIORITY_LEVELS,
-                    statuses=BUG_STATUSES,
-                ),
-                400,
-            )
+            return _render_edit_bug(bug, projects, 400)
 
         update_bug_report(bug, request.form, actor=current_user)
         flash(
@@ -220,14 +222,7 @@ def edit_bug(bug_id: int):
         )
         return redirect(url_for("bugs.bug_details", bug_id=bug.id))
 
-    return render_template(
-        "bugs/edit_bug.html",
-        bug=bug,
-        projects=projects,
-        severities=SEVERITY_LEVELS,
-        priorities=PRIORITY_LEVELS,
-        statuses=BUG_STATUSES,
-    )
+    return _render_edit_bug(bug, projects)
 
 
 @bug_bp.route("/bugs/<int:bug_id>/assign", methods=["GET", "POST"])
