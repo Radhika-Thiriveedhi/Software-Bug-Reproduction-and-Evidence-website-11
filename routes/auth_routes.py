@@ -1,4 +1,4 @@
-from flask import Blueprint, flash, redirect, render_template, request, url_for
+from flask import Blueprint, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required, login_user, logout_user
 
 from extensions import db
@@ -146,3 +146,13 @@ def read_all_notifications():
     if next_url and is_safe_redirect_url(next_url):
         return redirect(next_url)
     return redirect(url_for("dashboard.dashboard"))
+
+
+
+@auth_bp.route("/api/notifications/summary")
+@login_required
+def api_notifications_summary():
+    """Return unread and total notification counts for the authenticated user."""
+    unread = current_user.unread_notifications_count()
+    total = current_user.notifications.count()
+    return jsonify({"unread": unread, "total": total})
