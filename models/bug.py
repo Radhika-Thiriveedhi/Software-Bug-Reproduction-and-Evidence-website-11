@@ -1,5 +1,5 @@
-from datetime import datetime, timezone
 from extensions import db
+from models.mixins import MutableTimestampMixin
 
 SEVERITY_LEVELS = ("Critical", "High", "Medium", "Low")
 PRIORITY_LEVELS = ("P1 - Urgent", "P2 - High", "P3 - Normal", "P4 - Low")
@@ -14,7 +14,7 @@ BUG_STATUSES = (
 )
 
 
-class Bug(db.Model):
+class Bug(MutableTimestampMixin, db.Model):
     """Structured software defect report with reproduction data and confidence score."""
 
     __tablename__ = "bugs"
@@ -36,15 +36,7 @@ class Bug(db.Model):
     reporter_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=False)
     assignee_id = db.Column(db.Integer, db.ForeignKey("users.id"), nullable=True)
 
-    created_at = db.Column(
-        db.DateTime, nullable=False, default=lambda: datetime.now(timezone.utc)
-    )
-    updated_at = db.Column(
-        db.DateTime,
-        nullable=False,
-        default=lambda: datetime.now(timezone.utc),
-        onupdate=lambda: datetime.now(timezone.utc),
-    )
+
 
     # Relationships
     project = db.relationship("Project", back_populates="bugs")
