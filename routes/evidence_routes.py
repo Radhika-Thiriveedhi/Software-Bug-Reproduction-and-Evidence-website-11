@@ -5,6 +5,7 @@ from flask import (
     redirect,
     render_template,
     request,
+    jsonify,
     send_file,
     url_for,
 )
@@ -155,3 +156,19 @@ def delete_evidence_view(evidence_id: int):
     remove_evidence(evidence, actor_id=current_user.id)
     flash("Evidence item deleted.", "info")
     return redirect(url_for("bugs.bug_details", bug_id=bug_id))
+
+
+
+@evidence_bp.route("/api/evidence/summary")
+@login_required
+def api_evidence_summary():
+    """Return aggregate evidence file counts grouped by artifact category."""
+    bug_id = request.args.get("bug_id", "")
+    q = Evidence.query
+    if bug_id.isdigit():
+        q = q.filter_by(bug_id=int(bug_id))
+    items = q.all()
+    by_type = {t: 0 for t in EVIDENCE_TYPES}
+    for item in items:
+        by_type[item.file_type] = by_type.get(item.file_type, 0) + 1
+    return jsonify({"total": len(items), "by_type": by_type})
