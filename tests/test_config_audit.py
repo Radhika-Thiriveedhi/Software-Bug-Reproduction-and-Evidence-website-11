@@ -15,3 +15,6 @@ def test_audit_passes_hardened_production_profile():
     cfg = {"TESTING": False, "DEBUG": False, "WTF_CSRF_ENABLED": True, "SECRET_KEY": "s" * 32}
     assert audit_environment_config(cfg) == []
     assert is_production_hardened(cfg) is True
+
+def test_testing_profile_skips_prod_warnings():
+    assert audit_environment_config({'TESTING': True, 'SECRET_KEY': 'dev'}) == []
