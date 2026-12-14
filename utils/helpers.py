@@ -64,6 +64,9 @@ def clamp_percentage(value: int | float) -> int:
         num = float(value)
     except (TypeError, ValueError):
         return 0
+    import math
+    if not math.isfinite(num):
+        return 0
     return max(0, min(100, int(round(num))))
 
 
