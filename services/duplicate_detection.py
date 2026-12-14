@@ -160,3 +160,8 @@ def find_similar_bugs(
 
     results.sort(key=lambda item: item["similarity"], reverse=True)
     return results[:limit]
+
+
+def is_strong_duplicate_match(similarity_percent: int | float, threshold: int = 60) -> bool:
+    """Flag matches exceeding strong duplicate similarity cutoff."""
+    return float(similarity_percent) >= float(threshold)
