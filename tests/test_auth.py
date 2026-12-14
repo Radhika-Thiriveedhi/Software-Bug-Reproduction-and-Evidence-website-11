@@ -63,3 +63,9 @@ def test_login_rejects_backslash_and_external_next_redirects(client, sample_user
     assert res.status_code == 302
     assert "evil.example" not in res.headers["Location"]
     assert "/dashboard" in res.headers["Location"]
+
+
+def test_count_unread_notifications_zero_default():
+    from services.notification_service import count_unread_notifications
+
+    assert count_unread_notifications(0) == 0
