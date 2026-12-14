@@ -516,3 +516,17 @@ app = create_app()
 
 if __name__ == "__main__":
     app.run(debug=True)
+
+
+
+def summarize_workspace_counts() -> dict[str, int]:
+    """Return row counts across core ReproCase SQLite tables."""
+    from models import Bug, Evidence, Project, ReproductionStep, User
+
+    return {
+        "users": User.query.count(),
+        "projects": Project.query.count(),
+        "bugs": Bug.query.count(),
+        "steps": ReproductionStep.query.count(),
+        "evidence": Evidence.query.count(),
+    }
