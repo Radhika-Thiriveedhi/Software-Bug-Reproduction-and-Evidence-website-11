@@ -10,3 +10,5 @@ Evidence telemetry measures how thoroughly diagnostic logs, screenshots, and vid
 ## JSON Endpoints
 - `GET /api/projects/<project_id>/triage-metrics`
 - `GET /api/bugs/<bug_id>/evidence-coverage`
+
+- Query helper `list_critical_unassigned_bugs` bounds `limit` safely within `[1, 50]`.

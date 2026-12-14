@@ -83,3 +83,15 @@ def test_repo_url_and_confidence_validators():
     assert is_valid_repo_url("javascript:alert(1)") is False
     assert is_valid_confidence_threshold("80") is True
     assert is_valid_confidence_threshold("150") is False
+
+
+
+def test_critical_unassigned_limit_clamping(app, sample_users, sample_project):
+    from extensions import db
+    from models import Bug
+
+    b = Bug(project_id=sample_project.id, bug_code="EMP-950", title="Urgent blocker bug", severity="Critical", reporter_id=sample_users["tester"].id)
+    db.session.add(b)
+    db.session.commit()
+    rows = list_critical_unassigned_bugs(limit=0)
+    assert len(rows) == 1
