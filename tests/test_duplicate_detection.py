@@ -56,3 +56,10 @@ def test_duplicate_api_endpoint_returns_json(client, app, sample_users, sample_p
     data = res.get_json()
     assert len(data["matches"]) == 1
     assert data["matches"][0]["bug_code"] == "EMP-101"
+
+
+def test_strong_duplicate_match_classifier():
+    from services.duplicate_detection import is_strong_duplicate_match
+
+    assert is_strong_duplicate_match(65) is True
+    assert is_strong_duplicate_match(40) is False
