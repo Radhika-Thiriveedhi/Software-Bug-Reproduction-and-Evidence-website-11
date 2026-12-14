@@ -8,3 +8,4 @@
 - Verified `test/register-duplicate-email-409` in `tests/test_auth.py`.
 - Verified `test/register-short-name-400` in `tests/test_auth.py`.
 - Verified `test/project-member-management-permissions` in `tests/test_projects.py`.
+- Verified `test/bug-edit-permission-boundaries` in `tests/test_bugs.py`.
