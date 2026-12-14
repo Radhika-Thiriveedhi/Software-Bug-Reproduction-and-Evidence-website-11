@@ -56,3 +56,8 @@ def test_seed_sample_data_does_not_duplicate_records(tmp_path):
         assert first == second and first['users'] >= 3
         db.session.remove()
         db.drop_all()
+
+def test_admin_create_duplicate_email_flashes_error(client, sample_users):
+    login_client(client, 'admin@test.local')
+    res = client.post('/admin/users', data={'action': 'create_user', 'name': 'Dup', 'email': 'tester@test.local', 'password': 'Password123', 'role': 'tester'}, follow_redirects=True)
+    assert res.status_code == 200 and b'already registered' in res.data
