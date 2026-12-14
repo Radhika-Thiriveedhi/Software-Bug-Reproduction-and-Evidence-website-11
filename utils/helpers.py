@@ -44,3 +44,14 @@ def is_safe_redirect_url(target: str | None) -> bool:
     ref_url = urlparse(request.host_url)
     test_url = urlparse(urljoin(request.host_url, cleaned))
     return test_url.scheme in ("http", "https") and ref_url.netloc == test_url.netloc
+
+
+
+def sanitize_csv_cell(value) -> str:
+    """Escape formula trigger characters (=, +, -, @, tab, CR) on CSV text cells."""
+    if value is None:
+        return ""
+    text = str(value)
+    if text and text[0] in ("=", "+", "-", "@", "\t", "\r"):
+        return "'" + text
+    return text
