@@ -1,0 +1,17 @@
+"""Unit tests for ReproCase environment security auditing helpers."""
+
+from __future__ import annotations
+
+from config import audit_environment_config, is_production_hardened
+
+
+def test_audit_flags_dev_defaults_and_debug():
+    w = audit_environment_config({"SECRET_KEY": "reprocase-dev-secret-change-in-production", "DEBUG": True})
+    assert len(w) >= 2
+    assert is_production_hardened({"SECRET_KEY": "reprocase-dev-secret-change-in-production", "DEBUG": True}) is False
+
+
+def test_audit_passes_hardened_production_profile():
+    cfg = {"TESTING": False, "DEBUG": False, "WTF_CSRF_ENABLED": True, "SECRET_KEY": "s" * 32}
+    assert audit_environment_config(cfg) == []
+    assert is_production_hardened(cfg) is True

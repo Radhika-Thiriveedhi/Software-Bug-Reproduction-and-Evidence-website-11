@@ -57,3 +57,24 @@ CONFIG_MAP = {
     "testing": TestingConfig,
     "production": ProductionConfig,
 }
+
+
+
+def audit_environment_config(app_config: dict) -> list[str]:
+    """Audit Flask config settings for unsafe production defaults."""
+    warnings: list[str] = []
+    if app_config.get("TESTING"):
+        return warnings
+    secret = str(app_config.get("SECRET_KEY") or "")
+    if len(secret) < 16 or "change-in-production" in secret:
+        warnings.append("SECRET_KEY should be replaced with a cryptographically strong value.")
+    if app_config.get("DEBUG"):
+        warnings.append("DEBUG must be disabled in production.")
+    if not app_config.get("WTF_CSRF_ENABLED", True):
+        warnings.append("WTF_CSRF_ENABLED should remain enabled.")
+    return warnings
+
+
+def is_production_hardened(app_config: dict) -> bool:
+    """Return True when audit_environment_config emits zero warnings."""
+    return len(audit_environment_config(app_config)) == 0
