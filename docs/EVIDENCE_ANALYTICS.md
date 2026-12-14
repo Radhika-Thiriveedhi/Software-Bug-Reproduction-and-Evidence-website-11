@@ -12,3 +12,4 @@ Evidence telemetry measures how thoroughly diagnostic logs, screenshots, and vid
 - `GET /api/bugs/<bug_id>/evidence-coverage`
 
 - Query helper `list_critical_unassigned_bugs` bounds `limit` safely within `[1, 50]`.
+- Full pytest regression verified at Day 1 milestone.
