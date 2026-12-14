@@ -63,3 +63,8 @@ def test_strong_duplicate_match_classifier():
 
     assert is_strong_duplicate_match(65) is True
     assert is_strong_duplicate_match(40) is False
+
+def test_duplicate_check_short_payload_returns_empty_matches(client, sample_users):
+    login_client(client, 'tester@test.local')
+    res = client.post('/bugs/api/check-duplicates', json={'title': 'hi', 'description': ''})
+    assert res.status_code == 200 and res.get_json()['matches'] == []
