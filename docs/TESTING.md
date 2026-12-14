@@ -16,3 +16,4 @@ pytest -v
 - Covered `test/config-disabled-csrf-warning` in `tests/test_config_audit.py`.
 - Covered `test/api-notifications-unread-json` in `tests/test_api_endpoints.py`.
 - Covered `test/api-reproduction-stats-auth` in `tests/test_phase2_apis.py`.
+- Covered `test/evidence-missing-404` in `tests/test_evidence.py`.
