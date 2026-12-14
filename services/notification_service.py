@@ -40,3 +40,12 @@ def mark_all_notifications_read(user_id: int) -> int:
     )
     db.session.commit()
     return updated
+
+
+def count_unread_notifications(user_id: int) -> int:
+    """Return unread notification count for a given user ID."""
+    from models.notification import Notification
+
+    if not user_id:
+        return 0
+    return Notification.query.filter_by(user_id=user_id, is_read=False).count()
