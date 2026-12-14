@@ -144,3 +144,10 @@ def test_classify_readiness_label_tiers():
     assert classify_readiness_label(90) == 'Triage Ready'
     assert classify_readiness_label(70) == 'Reviewable'
     assert classify_readiness_label(30) == 'Needs Info'
+
+def test_summarize_bug_history_counts_transitions():
+    from types import SimpleNamespace
+    from services.bug_status_service import summarize_bug_history
+
+    res = summarize_bug_history([SimpleNamespace(action_type='status_change'), SimpleNamespace(action_type='edited')])
+    assert res == {'total_events': 2, 'status_transitions': 1}
