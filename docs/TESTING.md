@@ -23,3 +23,4 @@ pytest -v
 - Covered `test/bugs-edit-short-title-400` in `tests/test_bugs.py`.
 - Covered `test/admin-create-duplicate-user-redirect` in `tests/test_demo_seed.py`.
 - Covered `test/security-headers-on-api-json` in `tests/test_security_hardening.py`.
+- Covered `test/templates-public-error-403` in `tests/test_templates_render.py`.
