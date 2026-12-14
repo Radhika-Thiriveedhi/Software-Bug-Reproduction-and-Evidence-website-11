@@ -1,4 +1,4 @@
-from flask import Blueprint, abort, flash, redirect, render_template, request, url_for
+from flask import Blueprint, abort, flash, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user, login_required
 
 from extensions import db
@@ -218,3 +218,26 @@ def manage_member(project_id: int):
                 flash(f"Added {user.name} to {project.project_name}.", "success")
 
     return redirect(url_for("projects.project_details", project_id=project.id))
+
+
+
+@project_bp.route("/api/projects/<int:project_id>/summary")
+@login_required
+def api_project_summary(project_id: int):
+    """Return JSON metrics for a single tracked software project."""
+    project = db.session.get(Project, project_id)
+    if not project:
+        return jsonify({"error": "Project not found"}), 404
+    bugs = project.bugs.all()
+    total = len(bugs)
+    avg_conf = round(sum(b.confidence_score for b in bugs) / total, 1) if total else 0.0
+    return jsonify(
+        {
+            "id": project.id,
+            "project_key": project.project_key,
+            "project_name": project.project_name,
+            "status": project.status,
+            "total_bugs": total,
+            "avg_confidence": avg_conf,
+        }
+    )
