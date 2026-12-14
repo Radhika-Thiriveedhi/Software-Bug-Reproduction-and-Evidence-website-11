@@ -50,3 +50,13 @@ def test_bug_dossier_and_project_summary_404(client, sample_users):
     login_client(client, 'tester@test.local')
     assert client.get('/api/bugs/999999/dossier').status_code == 404
     assert client.get('/api/projects/999999/summary').status_code == 404
+
+def test_api_evidence_summary_filters_by_bug_id(client, app, sample_users, sample_project):
+    from models import Bug
+
+    login_client(client, 'tester@test.local')
+    report_bug_post(client, sample_project.id, 'Filter evidence test bug')
+    with app.app_context():
+        bid = Bug.query.first().id
+    res = client.get(f'/api/evidence/summary?bug_id={bid}')
+    assert res.status_code == 200 and res.get_json()['total'] == 0
