@@ -126,12 +126,14 @@ def serve_evidence_file(evidence_id: int):
         abort(404)
 
     as_download = request.args.get("download") == "1"
-    return send_file(
+    resp = send_file(
         target,
         mimetype=evidence.mime_type,
         as_attachment=as_download,
         download_name=evidence.file_name,
     )
+    resp.headers.setdefault("Content-Security-Policy", "sandbox")
+    return resp
 
 
 @evidence_bp.route("/evidence/<int:evidence_id>/delete", methods=["POST"])
