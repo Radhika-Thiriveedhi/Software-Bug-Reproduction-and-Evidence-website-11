@@ -241,3 +241,27 @@ def api_project_summary(project_id: int):
             "avg_confidence": avg_conf,
         }
     )
+
+
+
+@project_bp.route("/api/projects/<int:project_id>/triage-metrics")
+@login_required
+def api_project_triage_metrics(project_id: int):
+    """Expose per-project triage readiness ratio and top unassigned severe bugs."""
+    from services.bug_service import compute_project_triage_ratio, list_critical_unassigned_bugs
+
+    project = db.get_or_404(Project, project_id)
+    bugs = project.bugs.all()
+    ratio = compute_project_triage_ratio(bugs)
+    urgent = list_critical_unassigned_bugs(project_id=project.id, limit=5)
+    return jsonify(
+        {
+            "project_id": project.id,
+            "project_key": project.project_key,
+            "triage": ratio,
+            "urgent_unassigned": [
+                {"id": b.id, "bug_code": b.display_key, "title": b.title, "severity": b.severity}
+                for b in urgent
+            ],
+        }
+    )
