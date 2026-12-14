@@ -73,3 +73,12 @@ def truncate_summary(text: str | None, limit: int = 90) -> str:
     if limit < 4 or len(clean) <= limit:
         return clean
     return clean[: limit - 3].rstrip() + "..."
+
+
+
+def slugify_label(value: str | None, fallback: str = "report") -> str:
+    """Convert text into lowercase ASCII kebab-case identifier."""
+    import re
+
+    cleaned = re.sub(r"[^a-z0-9]+", "-", (value or "").strip().lower()).strip("-")
+    return cleaned or fallback
