@@ -46,3 +46,18 @@ def test_e2e_developer_status_transition_and_csv_export(client, app, sample_user
     assert st.status_code == 200
     csv_res = client.get('/reports/download/csv')
     assert csv_res.status_code == 200 and b'Dev transition e2e bug' in csv_res.data
+
+def test_e2e_developer_comment_updates_bug_history(client, app, sample_users, sample_project):
+    from models import Bug, BugHistory
+    from tests.conftest import report_bug_post
+
+    login_client(client, 'tester@test.local')
+    report_bug_post(client, sample_project.id, 'Comment audit e2e defect')
+    with app.app_context():
+        bid = Bug.query.first().id
+    client.post('/logout')
+    login_client(client, 'dev@test.local')
+    res = client.post(f'/bugs/{bid}/comments', data={'comment': 'Reproduced locally on Chrome', 'comment_type': 'investigation'}, follow_redirects=True)
+    assert res.status_code == 200
+    with app.app_context():
+        assert BugHistory.query.filter_by(bug_id=bid, action_type='comment_added').count() == 1
