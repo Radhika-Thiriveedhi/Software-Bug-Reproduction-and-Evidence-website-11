@@ -22,3 +22,6 @@ def test_api_reproduction_stats_returns_metrics(client, sample_users, sample_pro
     login_client(client, 'tester@test.local')
     res = client.get('/api/reproduction/stats')
     assert res.status_code == 200 and 'avg_steps_per_bug' in res.get_json()
+
+def test_reproduction_stats_redirects_anonymous(client):
+    assert client.get('/api/reproduction/stats').status_code == 302
