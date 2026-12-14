@@ -98,3 +98,10 @@ def test_has_complete_browser_os_helper(app, sample_users, sample_project):
     assert has_complete_browser_os(None) is False
     assert has_complete_browser_os(SimpleNamespace(browser='Chrome', os='')) is False
     assert has_complete_browser_os(SimpleNamespace(browser='Chrome', os='Linux')) is True
+
+
+def test_minimum_viable_bug_title_guard():
+    from services.bug_validation import is_minimum_viable_bug_title
+
+    assert is_minimum_viable_bug_title('Short') is False
+    assert is_minimum_viable_bug_title('Login freeze on submit') is True
