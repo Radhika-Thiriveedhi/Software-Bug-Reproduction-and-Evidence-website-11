@@ -1,0 +1,24 @@
+"""Security regression tests for redirects, CSV neutralization, and evidence headers."""
+
+from __future__ import annotations
+
+import io
+import pytest
+
+from tests.conftest import login_client, report_bug_post
+from utils.helpers import is_safe_redirect_url, sanitize_csv_cell
+
+
+@pytest.mark.parametrize(
+    "raw,expected",
+    [
+        ("=CMD|'/C calc'!A0", "'=CMD|'/C calc'!A0"),
+        ("+SUM(A1:A2)", "'+SUM(A1:A2)"),
+        ("-1+2", "'-1+2"),
+        ("@ADMIN", "'@ADMIN"),
+        ("Safe Title", "Safe Title"),
+        (None, ""),
+    ],
+)
+def test_csv_formula_cell_sanitization(raw, expected):
+    assert sanitize_csv_cell(raw) == expected
