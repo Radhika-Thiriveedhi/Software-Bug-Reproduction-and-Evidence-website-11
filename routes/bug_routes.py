@@ -346,3 +346,33 @@ def api_filter_bugs():
             ],
         }
     )
+
+
+
+@bug_bp.route("/api/bugs/<int:bug_id>/history")
+@login_required
+def api_bug_history(bug_id: int):
+    """Return chronological audit timeline entries for bug_id as JSON."""
+    from services.bug_status_service import summarize_bug_history
+
+    bug = db.session.get(Bug, bug_id)
+    if not bug:
+        return jsonify({"error": "Bug not found"}), 404
+    entries = list(bug.history_entries)
+    return jsonify(
+        {
+            "bug_id": bug.id,
+            "bug_code": bug.display_key,
+            "summary": summarize_bug_history(entries),
+            "events": [
+                {
+                    "id": h.id,
+                    "action_type": h.action_type,
+                    "old_status": h.old_status,
+                    "new_status": h.new_status,
+                    "details": h.details,
+                }
+                for h in entries[:25]
+            ],
+        }
+    )
