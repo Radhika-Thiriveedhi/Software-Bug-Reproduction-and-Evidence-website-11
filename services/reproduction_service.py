@@ -16,6 +16,34 @@ def normalize_step_numbers(bug) -> None:
         step.step_number = index
 
 
+def _finalize_step_change(
+    bug,
+    action_type: str,
+    details: str,
+    actor_id: int | None,
+    renumber: bool,
+    commit: bool,
+) -> None:
+    db.session.flush()
+    if renumber:
+        normalize_step_numbers(bug)
+    db.session.expire(bug, ["steps"])
+    calculate_confidence_score(bug)
+    if actor_id:
+        db.session.add(
+            BugHistory(
+                bug_id=bug.id,
+                action_type=action_type,
+                old_status=bug.status,
+                new_status=bug.status,
+                details=details,
+                changed_by=actor_id,
+            )
+        )
+    if commit:
+        db.session.commit()
+
+
 def add_step(
     bug,
     instruction: str,
@@ -52,26 +80,9 @@ def add_step(
         test_data=clean_text(test_data, 255),
     )
     db.session.add(step)
-    db.session.flush()
-
-    normalize_step_numbers(bug)
-    db.session.expire(bug, ["steps"])
-    calculate_confidence_score(bug)
-
-    if actor_id:
-        db.session.add(
-            BugHistory(
-                bug_id=bug.id,
-                action_type="step_added",
-                old_status=bug.status,
-                new_status=bug.status,
-                details=f"Added reproduction step #{step.step_number}: {cleaned_instruction[:90]}",
-                changed_by=actor_id,
-            )
-        )
-
-    if commit:
-        db.session.commit()
+    _finalize_step_change(
+        bug, "step_added", f"Added reproduction step #{step.step_number}: {cleaned_instruction[:90]}", actor_id, True, commit
+    )
     return step
 
 
@@ -93,24 +104,7 @@ def update_step(
     step.test_data = clean_text(test_data, 255)
 
     bug = step.bug
-    db.session.flush()
-    db.session.expire(bug, ["steps"])
-    calculate_confidence_score(bug)
-
-    if actor_id:
-        db.session.add(
-            BugHistory(
-                bug_id=bug.id,
-                action_type="step_updated",
-                old_status=bug.status,
-                new_status=bug.status,
-                details=f"Updated reproduction step #{step.step_number}.",
-                changed_by=actor_id,
-            )
-        )
-
-    if commit:
-        db.session.commit()
+    _finalize_step_change(bug, "step_updated", f"Updated reproduction step #{step.step_number}.", actor_id, False, commit)
     return step
 
 
@@ -125,25 +119,9 @@ def delete_step(
         ev.step_id = None
 
     db.session.delete(step)
-    db.session.flush()
-    normalize_step_numbers(bug)
-    db.session.expire(bug, ["steps"])
-    calculate_confidence_score(bug)
-
-    if actor_id:
-        db.session.add(
-            BugHistory(
-                bug_id=bug.id,
-                action_type="step_updated",
-                old_status=bug.status,
-                new_status=bug.status,
-                details=f"Removed reproduction step #{removed_num} and reordered sequence.",
-                changed_by=actor_id,
-            )
-        )
-
-    if commit:
-        db.session.commit()
+    _finalize_step_change(
+        bug, "step_updated", f"Removed reproduction step #{removed_num} and reordered sequence.", actor_id, True, commit
+    )
 
 
 def move_step(
