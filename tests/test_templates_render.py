@@ -38,3 +38,16 @@ def test_public_and_authenticated_templates_render_cleanly(client, app, sample_u
     for path in routes:
         res = client.get(path)
         assert res.status_code == 200, f"{path} failed with {res.status_code}"
+
+
+
+def test_role_dashboards_and_error_handlers(client, sample_users, sample_project):
+    login_client(client, "tester@test.local")
+    assert client.get("/dashboard").status_code == 200
+    client.post("/logout")
+
+    login_client(client, "dev@test.local")
+    assert client.get("/dashboard").status_code == 200
+
+    r404 = client.get("/bugs/999999")
+    assert r404.status_code == 404
