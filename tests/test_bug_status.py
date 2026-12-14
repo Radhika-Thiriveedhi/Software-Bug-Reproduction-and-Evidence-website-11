@@ -137,3 +137,10 @@ def test_change_bug_status_rejects_unsupported_state(app, sample_users, sample_p
     db.session.commit()
     with pytest.raises(ValueError):
         change_bug_status(bug, 'NonExistentStatus', sample_users['developer'])
+
+def test_classify_readiness_label_tiers():
+    from services.bug_validation import classify_readiness_label
+
+    assert classify_readiness_label(90) == 'Triage Ready'
+    assert classify_readiness_label(70) == 'Reviewable'
+    assert classify_readiness_label(30) == 'Needs Info'
