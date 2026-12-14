@@ -10,3 +10,4 @@
 - Verified `test/project-member-management-permissions` in `tests/test_projects.py`.
 - Verified `test/bug-edit-permission-boundaries` in `tests/test_bugs.py`.
 - Verified `test/duplicate-api-blank-input-empty` in `tests/test_duplicate_detection.py`.
+- Verified `test/bug-status-invalid-status-raises` in `tests/test_bug_status.py`.
