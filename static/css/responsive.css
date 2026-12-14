@@ -84,3 +84,11 @@
     border-color: #cccccc;
   }
 }
+
+
+@media (max-width: 640px) {
+  .table-wrap {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
