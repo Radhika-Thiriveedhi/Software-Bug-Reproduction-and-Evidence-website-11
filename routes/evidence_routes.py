@@ -15,6 +15,7 @@ from models.bug import Bug
 from models.evidence import EVIDENCE_TYPES, Evidence
 from services.evidence_service import attach_evidence, remove_evidence
 from utils.file_handler import read_log_preview, resolve_upload_path
+from werkzeug.utils import secure_filename
 
 evidence_bp = Blueprint("evidence", __name__)
 
@@ -130,7 +131,7 @@ def serve_evidence_file(evidence_id: int):
         target,
         mimetype=evidence.mime_type,
         as_attachment=as_download,
-        download_name=evidence.file_name,
+        download_name=secure_filename(evidence.file_name) or evidence.stored_name,
     )
     resp.headers.setdefault("Content-Security-Policy", "sandbox")
     return resp
