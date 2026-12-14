@@ -105,3 +105,7 @@ def test_minimum_viable_bug_title_guard():
 
     assert is_minimum_viable_bug_title('Short') is False
     assert is_minimum_viable_bug_title('Login freeze on submit') is True
+
+def test_bug_edit_not_found_404(client, sample_users):
+    login_client(client, 'tester@test.local')
+    assert client.get('/bugs/999999/edit').status_code == 404
