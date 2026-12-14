@@ -8,6 +8,17 @@ from services.report_service import build_analytics_summary, export_report_file
 report_bp = Blueprint("reports", __name__)
 
 
+def _send_generated_report(fmt: str, project_id_raw: str):
+    project_id = int(project_id_raw) if project_id_raw.isdigit() else None
+    file_path, mimetype = export_report_file(fmt=fmt, project_id=project_id)
+    return send_file(
+        file_path,
+        mimetype=mimetype,
+        as_attachment=True,
+        download_name=file_path.name,
+    )
+
+
 @report_bp.route("/reports")
 @login_required
 def reports_home():
@@ -52,15 +63,7 @@ def export_report():
         fmt = request.form.get("format", "csv").lower()
         if fmt not in ("csv", "json"):
             fmt = "csv"
-        project_id_raw = request.form.get("project_id", "")
-        project_id = int(project_id_raw) if project_id_raw.isdigit() else None
-        file_path, mimetype = export_report_file(fmt=fmt, project_id=project_id)
-        return send_file(
-            file_path,
-            mimetype=mimetype,
-            as_attachment=True,
-            download_name=file_path.name,
-        )
+        return _send_generated_report(fmt, request.form.get("project_id", ""))
 
     existing_exports = sorted(
         [p for p in export_dir.iterdir() if p.is_file() and p.name != ".gitkeep"],
@@ -80,12 +83,4 @@ def export_report():
 def quick_download(fmt: str):
     """One-click report download endpoint for CSV or JSON."""
     clean_fmt = "json" if fmt.lower() == "json" else "csv"
-    project_id_raw = request.args.get("project_id", "")
-    project_id = int(project_id_raw) if project_id_raw.isdigit() else None
-    file_path, mimetype = export_report_file(fmt=clean_fmt, project_id=project_id)
-    return send_file(
-        file_path,
-        mimetype=mimetype,
-        as_attachment=True,
-        download_name=file_path.name,
-    )
+    return _send_generated_report(clean_fmt, request.args.get("project_id", ""))
