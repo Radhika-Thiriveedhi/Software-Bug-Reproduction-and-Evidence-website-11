@@ -77,3 +77,18 @@ def remove_evidence(evidence: Evidence, actor_id: int | None = None) -> None:
     db.session.delete(evidence)
     _record_evidence_event(bug, f"Removed evidence '{file_name}'.", actor_id)
     delete_uploaded_file(rel_path)
+
+
+
+def compute_bug_evidence_coverage(bug) -> dict:
+    """Measure step-linked vs report-level evidence items and log presence for a bug."""
+    items = list(bug.evidence_items or [])
+    step_linked = sum(1 for ev in items if ev.step_id is not None)
+    has_log = any(ev.file_type == "log" for ev in items)
+    has_visual = any(ev.file_type in ("screenshot", "video") for ev in items)
+    return {
+        "total_items": len(items),
+        "step_linked_items": step_linked,
+        "has_log": has_log,
+        "has_visual": has_visual,
+    }
