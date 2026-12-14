@@ -218,3 +218,17 @@ def filter_bugs(filters: dict) -> list[Bug]:
         query = query.order_by(Bug.updated_at.desc())
 
     return query.all()
+
+
+
+def list_critical_unassigned_bugs(project_id: int | None = None, limit: int = 10) -> list[Bug]:
+    """Return unassigned unresolved Critical/High defects ordered by highest clarity first."""
+    capped = max(1, min(int(limit), 50))
+    q = Bug.query.filter(
+        Bug.assignee_id.is_(None),
+        Bug.severity.in_(("Critical", "High")),
+        Bug.status.notin_(("Fixed", "Closed")),
+    )
+    if project_id:
+        q = q.filter_by(project_id=project_id)
+    return q.order_by(Bug.confidence_score.desc(), Bug.id.asc()).limit(capped).all()
