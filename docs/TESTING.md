@@ -14,3 +14,4 @@ pytest -v
 - Covered `test/utils-truncate-bounds` in `tests/test_helpers_extended.py`.
 - Covered `test/config-testing-bypass` in `tests/test_config_audit.py`.
 - Covered `test/config-disabled-csrf-warning` in `tests/test_config_audit.py`.
+- Covered `test/api-notifications-unread-json` in `tests/test_api_endpoints.py`.
