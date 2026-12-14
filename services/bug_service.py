@@ -22,6 +22,29 @@ def generate_bug_code(project: Project) -> str:
     return f"{prefix}-{candidate_num}"
 
 
+def _refresh_bug_and_audit(
+    bug: Bug,
+    action_type: str,
+    old_status: str,
+    new_status: str,
+    template: str,
+    actor_id: int,
+) -> None:
+    db.session.flush()
+    db.session.expire(bug, ["steps", "environments", "evidence_items"])
+    calculate_confidence_score(bug)
+    db.session.add(
+        BugHistory(
+            bug_id=bug.id,
+            action_type=action_type,
+            old_status=old_status,
+            new_status=new_status,
+            details=template.format(score=bug.confidence_score),
+            changed_by=actor_id,
+        )
+    )
+
+
 def create_bug_report(
     form_data: dict,
     reporter: User,
@@ -92,20 +115,7 @@ def create_bug_report(
     if any(clean_text(form_data.get(field)) for field in env_fields):
         upsert_environment(bug, form_data, commit=False)
 
-    db.session.flush()
-    db.session.expire(bug, ["steps", "environments", "evidence_items"])
-    calculate_confidence_score(bug)
-
-    db.session.add(
-        BugHistory(
-            bug_id=bug.id,
-            action_type="created",
-            old_status="",
-            new_status="Open",
-            details=f"Reported {bug.display_key} with initial confidence score {bug.confidence_score}%.",
-            changed_by=reporter.id,
-        )
-    )
+    _refresh_bug_and_audit(bug, 'created', '', 'Open', f'Reported {bug.display_key} with initial score {{score}}%.', reporter.id)
 
     if assignee_id and assignee_id != reporter.id:
         create_notification(
@@ -152,20 +162,7 @@ def update_bug_report(bug: Bug, form_data: dict, actor: User) -> Bug:
 
     upsert_environment(bug, form_data, commit=False)
     bug.updated_at = utcnow()
-    db.session.flush()
-    db.session.expire(bug, ["steps", "environments", "evidence_items"])
-    calculate_confidence_score(bug)
-
-    db.session.add(
-        BugHistory(
-            bug_id=bug.id,
-            action_type="edited",
-            old_status=bug.status,
-            new_status=bug.status,
-            details=f"Updated bug details and environment profile (confidence {bug.confidence_score}%).",
-            changed_by=actor.id,
-        )
-    )
+    _refresh_bug_and_audit(bug, 'edited', bug.status, bug.status, 'Updated bug details and environment profile (confidence {score}%).', actor.id)
     db.session.commit()
     return bug
 

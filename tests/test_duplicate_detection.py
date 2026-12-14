@@ -1,17 +1,15 @@
 from services.duplicate_detection import find_similar_bugs
-from tests.conftest import login_client
+from tests.conftest import login_client, report_bug_post
 
 
 def test_duplicate_detection_finds_similar_bug(client, app, sample_users, sample_project):
     login_client(client, "tester@test.local")
-    client.post(
-        "/bugs/report",
-        data={
-            "project_id": str(sample_project.id),
-            "title": "Login button not responding after entering valid password",
-            "description": "Clicking Login on Employee Portal does nothing and throws console error.",
-            "affected_module": "Authentication",
-        },
+    report_bug_post(
+        client,
+        sample_project.id,
+        "Login button not responding after entering valid password",
+        description="Clicking Login on Employee Portal does nothing and throws console error.",
+        affected_module="Authentication",
     )
     client.post(
         "/bugs/report",
