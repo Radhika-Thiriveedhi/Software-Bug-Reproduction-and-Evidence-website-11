@@ -50,3 +50,5 @@ pytest -v
 - [Architecture Specification](docs/ARCHITECTURE.md) & [API Reference](docs/API_REFERENCE.md)
 - [Security Posture](docs/SECURITY.md), [Testing Guide](docs/TESTING.md), and [Scoring Methodology](docs/REPRODUCTION_SCORING.md)
 - Verification suite: `python scripts/check_quality.py`, `python scripts/verify_platform.py`, and `pytest -v`.
+
+- Zero multi-line code or HTML duplication enforced via SQLAlchemy mixins and Jinja2 macros.
