@@ -5,3 +5,4 @@
 - Eliminated code and HTML duplication using `models/mixins.py` and `templates/_macros.html`.
 - Added REST diagnostic APIs, CI pipeline, QA audit scripts, and expanded pytest suite.
 - Completed Phase 2 hardening, QA scripting, CI setup, and integration tests.
+- Added evidence artifact byte totals, step-linked coverage APIs, and triage readiness tracking.
