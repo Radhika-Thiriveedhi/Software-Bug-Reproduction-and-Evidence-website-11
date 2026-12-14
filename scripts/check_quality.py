@@ -13,6 +13,7 @@ from utils.helpers import sanitize_csv_cell
 
 
 def run_quality_checks() -> list[str]:
+    """Validate security headers, CSV quoting, shared macros, and repository hygiene."""
     failures: list[str] = []
 
     app_text = (ROOT / "app.py").read_text(encoding="utf-8")
