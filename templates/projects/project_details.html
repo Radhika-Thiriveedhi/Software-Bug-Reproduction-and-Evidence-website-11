@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import bug_core_cells, table_head %}
 {% block title %}{{ project.project_name }}{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('projects.list_projects') }}">Projects</a> / <strong>{{ project.project_key }}</strong>{% endblock %}
 
@@ -48,24 +49,10 @@
     {% if bugs %}
     <div class="table-wrap">
       <table class="data-table">
-        <thead>
-          <tr>
-            <th>Key</th>
-            <th>Title</th>
-            <th>Severity</th>
-            <th>Status</th>
-            <th>Clarity</th>
-          </tr>
-        </thead>
+        {{ table_head(['Key', 'Title', 'Severity', 'Status', 'Clarity']) }}
         <tbody>
           {% for bug in bugs %}
-          <tr>
-            <td><a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}" class="mono"><strong>{{ bug.display_key }}</strong></a></td>
-            <td><a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.title }}</a></td>
-            <td><span class="badge {{ severity_badge_class(bug.severity) }}">{{ bug.severity }}</span></td>
-            <td><span class="badge {{ status_badge_class(bug.status) }}">{{ bug.status }}</span></td>
-            <td><strong>{{ bug.confidence_score }}%</strong></td>
-          </tr>
+          <tr>{{ bug_core_cells(bug, severity_badge_class(bug.severity), status_badge_class(bug.status)) }}</tr>
           {% endfor %}
         </tbody>
       </table>
