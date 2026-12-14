@@ -80,3 +80,8 @@ def test_deactivated_user_cannot_sign_in(client, app, sample_users):
 def test_register_duplicate_email_returns_409(client, sample_users):
     res = register_user(client, 'Duplicate User', 'tester@test.local')
     assert res.status_code == 409
+
+def test_register_short_name_and_mismatch_400(client):
+    assert register_user(client, 'A', 'a@example.com').status_code == 400
+    bad_pw = client.post('/register', data={'name': 'Alice QA', 'email': 'alice@example.com', 'password': 'Password123', 'confirm_password': 'OtherPassword'})
+    assert bad_pw.status_code == 400
