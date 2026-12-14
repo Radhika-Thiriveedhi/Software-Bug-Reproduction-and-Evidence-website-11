@@ -18,3 +18,6 @@ def test_audit_passes_hardened_production_profile():
 
 def test_testing_profile_skips_prod_warnings():
     assert audit_environment_config({'TESTING': True, 'SECRET_KEY': 'dev'}) == []
+
+def test_disabled_csrf_flags_warning():
+    assert any('CSRF' in x for x in audit_environment_config({'TESTING': False, 'SECRET_KEY': 'x' * 24, 'WTF_CSRF_ENABLED': False}))
