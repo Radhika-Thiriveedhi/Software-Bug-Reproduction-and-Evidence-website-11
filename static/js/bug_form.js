@@ -106,27 +106,39 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (!matches.length) {
         dupDrawer.classList.add("hidden");
-        dupList.innerHTML = "";
+        dupList.replaceChildren();
         return;
       }
 
-      dupList.innerHTML = matches
-        .map(
-          (m) => `
-          <div class="duplicate-item">
-            <div>
-              <a href="${m.url}" target="_blank" rel="noopener">
-                <strong class="mono">${m.bug_code}</strong> — ${escapeHtml(m.title)}
-              </a>
-              <div class="text-soft" style="font-size:0.8rem;">
-                ${escapeHtml(m.project_name)} · ${escapeHtml(m.status)} · ${escapeHtml(m.severity)}
-                ${m.matched_terms?.length ? ` · Matched: ${escapeHtml(m.matched_terms.join(", "))}` : ""}
-              </div>
-            </div>
-            <span class="badge tone-amber">${m.similarity_percent}% match</span>
-          </div>`
-        )
-        .join("");
+      const nodes = matches.map((m) => {
+        const row = document.createElement("div");
+        row.className = "duplicate-item";
+
+        const left = document.createElement("div");
+        const link = document.createElement("a");
+        link.setAttribute("href", String(m.url || "").startsWith("/") ? m.url : "#");
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        const codeEl = document.createElement("strong");
+        codeEl.className = "mono";
+        codeEl.textContent = String(m.bug_code || "");
+        link.append(codeEl, document.createTextNode(` — ${String(m.title || "")}`));
+
+        const meta = document.createElement("div");
+        meta.className = "text-soft";
+        meta.style.fontSize = "0.8rem";
+        const matchedSuffix = m.matched_terms?.length ? ` · Matched: ${m.matched_terms.join(", ")}` : "";
+        meta.textContent = `${m.project_name || ""} · ${m.status || ""} · ${m.severity || ""}${matchedSuffix}`;
+        left.append(link, meta);
+
+        const badge = document.createElement("span");
+        badge.className = "badge tone-amber";
+        badge.textContent = `${Number(m.similarity_percent || 0)}% match`;
+
+        row.append(left, badge);
+        return row;
+      });
+      dupList.replaceChildren(...nodes);
       dupDrawer.classList.remove("hidden");
     } catch (_err) {
       // Fail gracefully without blocking report submission
