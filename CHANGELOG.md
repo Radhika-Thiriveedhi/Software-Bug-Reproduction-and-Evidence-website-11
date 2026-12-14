@@ -4,3 +4,4 @@
 - Enforced modern HTTP headers, evidence CSP sandboxing, strict open-redirect validation, and CSV formula quoting.
 - Eliminated code and HTML duplication using `models/mixins.py` and `templates/_macros.html`.
 - Added REST diagnostic APIs, CI pipeline, QA audit scripts, and expanded pytest suite.
+- Completed Phase 2 hardening, QA scripting, CI setup, and integration tests.
