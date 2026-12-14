@@ -68,3 +68,8 @@ def test_duplicate_check_short_payload_returns_empty_matches(client, sample_user
     login_client(client, 'tester@test.local')
     res = client.post('/bugs/api/check-duplicates', json={'title': 'hi', 'description': ''})
     assert res.status_code == 200 and res.get_json()['matches'] == []
+
+def test_count_high_confidence_duplicates():
+    from services.duplicate_detection import count_high_confidence_duplicates
+
+    assert count_high_confidence_duplicates([{'similarity_percent': 75}, {'similarity_percent': 30}], 60) == 1
