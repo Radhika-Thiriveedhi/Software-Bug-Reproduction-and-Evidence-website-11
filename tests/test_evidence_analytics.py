@@ -74,3 +74,12 @@ def test_triage_and_coverage_auth_and_404(client, sample_users):
     login_client(client, "tester@test.local")
     assert client.get("/api/projects/999999/triage-metrics").status_code == 404
     assert client.get("/api/bugs/999999/evidence-coverage").status_code == 404
+
+
+
+def test_repo_url_and_confidence_validators():
+    assert is_valid_repo_url("") is True
+    assert is_valid_repo_url("https://github.com/org/repo") is True
+    assert is_valid_repo_url("javascript:alert(1)") is False
+    assert is_valid_confidence_threshold("80") is True
+    assert is_valid_confidence_threshold("150") is False
