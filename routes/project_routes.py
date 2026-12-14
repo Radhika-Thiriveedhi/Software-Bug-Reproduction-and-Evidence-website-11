@@ -10,6 +10,29 @@ from utils.validators import clean_text, validate_project_key
 project_bp = Blueprint("projects", __name__)
 
 
+def _add_members_bulk(project_id: int, member_ids) -> None:
+    for uid in set(member_ids):
+        user = db.session.get(User, uid)
+        if user:
+            db.session.add(
+                ProjectMember(
+                    project_id=project_id,
+                    user_id=user.id,
+                    assigned_role=user.role_label,
+                )
+            )
+
+
+def _render_edit_project(project, users, selected_ids, status_code: int = 200):
+    rendered = render_template(
+        "projects/edit_project.html",
+        project=project,
+        users=users,
+        selected_ids=selected_ids,
+    )
+    return (rendered, status_code) if status_code != 200 else rendered
+
+
 @project_bp.route("/projects")
 @login_required
 def list_projects():
@@ -79,16 +102,7 @@ def add_project():
         db.session.add(project)
         db.session.flush()
 
-        for uid in set(member_ids):
-            user = db.session.get(User, uid)
-            if user:
-                db.session.add(
-                    ProjectMember(
-                        project_id=project.id,
-                        user_id=user.id,
-                        assigned_role=user.role_label,
-                    )
-                )
+        _add_members_bulk(project.id, member_ids)
 
         db.session.commit()
         flash(f"Project '{project.project_name}' ({project.project_key}) created.", "success")
@@ -151,30 +165,14 @@ def edit_project(project_id: int):
 
         if len(name) < 2:
             flash("Project name must be at least 2 characters.", "error")
-            return (
-                render_template(
-                    "projects/edit_project.html",
-                    project=project,
-                    users=users,
-                    selected_ids=selected_ids,
-                ),
-                400,
-            )
+            return _render_edit_project(project, users, selected_ids, 400)
 
         existing = Project.query.filter(
             Project.project_name == name, Project.id != project.id
         ).first()
         if existing:
             flash("Another project already uses that name.", "error")
-            return (
-                render_template(
-                    "projects/edit_project.html",
-                    project=project,
-                    users=users,
-                    selected_ids=selected_ids,
-                ),
-                409,
-            )
+            return _render_edit_project(project, users, selected_ids, 409)
 
         project.project_name = name
         project.description = description
@@ -183,27 +181,13 @@ def edit_project(project_id: int):
 
         # Synchronize memberships
         ProjectMember.query.filter_by(project_id=project.id).delete()
-        for uid in new_member_ids:
-            user = db.session.get(User, uid)
-            if user:
-                db.session.add(
-                    ProjectMember(
-                        project_id=project.id,
-                        user_id=user.id,
-                        assigned_role=user.role_label,
-                    )
-                )
+        _add_members_bulk(project.id, new_member_ids)
 
         db.session.commit()
         flash("Project details updated.", "success")
         return redirect(url_for("projects.project_details", project_id=project.id))
 
-    return render_template(
-        "projects/edit_project.html",
-        project=project,
-        users=users,
-        selected_ids=selected_ids,
-    )
+    return _render_edit_project(project, users, selected_ids)
 
 
 @project_bp.route("/projects/<int:project_id>/members", methods=["POST"])
@@ -226,16 +210,11 @@ def manage_member(project_id: int):
         db.session.commit()
         flash("Team member removed from project.", "info")
     else:
-        user = db.session.get(User, uid)
-        if user and not project.has_member(uid):
-            db.session.add(
-                ProjectMember(
-                    project_id=project.id,
-                    user_id=user.id,
-                    assigned_role=user.role_label,
-                )
-            )
-            db.session.commit()
-            flash(f"Added {user.name} to {project.project_name}.", "success")
+        if not project.has_member(uid):
+            user = db.session.get(User, uid)
+            if user:
+                _add_members_bulk(project.id, [uid])
+                db.session.commit()
+                flash(f"Added {user.name} to {project.project_name}.", "success")
 
     return redirect(url_for("projects.project_details", project_id=project.id))
