@@ -64,3 +64,8 @@ def test_is_safe_redirect_url_rejects_empty_and_none(app):
     with app.test_request_context('/'):
         assert is_safe_redirect_url('') is False
         assert is_safe_redirect_url(None) is False
+
+def test_security_headers_present_on_health_json(client):
+    res = client.get('/health')
+    assert res.status_code == 200
+    assert res.headers.get('X-Content-Type-Options') == 'nosniff'
