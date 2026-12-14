@@ -131,3 +131,10 @@ def assign_bug(bug, assignee_id: int | None, actor: User, note: str = "") -> Use
 def is_resolved_status(status: str | None) -> bool:
     """Return True when bug status indicates resolution (Fixed or Closed)."""
     return (status or '').strip() in ('Fixed', 'Closed')
+
+
+
+def summarize_bug_history(history_entries: list) -> dict:
+    """Return event count and status transition count for a bug audit trail."""
+    transitions = sum(1 for h in history_entries if h.action_type == "status_change")
+    return {"total_events": len(history_entries), "status_transitions": transitions}

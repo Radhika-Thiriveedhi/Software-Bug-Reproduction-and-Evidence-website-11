@@ -159,3 +159,14 @@ def calculate_confidence_score(bug) -> int:
 def is_minimum_viable_bug_title(title: str | None) -> bool:
     """Return True when cleaned bug title meets minimum 6-char threshold."""
     return len((title or '').strip()) >= 6
+
+
+
+def classify_readiness_label(score: int | float) -> str:
+    """Return compact triage readiness label derived from completeness percentage."""
+    val = float(score)
+    if val >= 85:
+        return "Triage Ready"
+    if val >= 60:
+        return "Reviewable"
+    return "Needs Info"
