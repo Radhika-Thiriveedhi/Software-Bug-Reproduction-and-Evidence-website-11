@@ -30,3 +30,12 @@ def test_seed_demo_data_populates_tables_cleanly(tmp_path):
         assert counts["bugs"] >= 3
         db.session.remove()
         db.drop_all()
+
+
+
+def test_tester_cannot_access_admin_users_console(client, sample_users):
+    login_client(client, "tester@test.local")
+    res = client.get("/admin/users")
+    assert res.status_code == 403
+    api_err = client.get("/admin/users", headers={"Accept": "application/json"})
+    assert api_err.status_code in (403,)
