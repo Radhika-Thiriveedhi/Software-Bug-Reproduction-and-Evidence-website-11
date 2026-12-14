@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template
+from flask import Blueprint, jsonify, render_template
 from flask_login import current_user, login_required
 
 from models.bug import Bug
@@ -95,4 +95,29 @@ def overview():
         summary=summary,
         recent_bugs=recent_bugs,
         projects=projects,
+    )
+
+
+
+@dashboard_bp.route("/health")
+def health_check():
+    """Lightweight liveness check reporting ReproCase database readiness."""
+    return jsonify({"status": "ok", "app": "ReproCase", "bugs": Bug.query.count()})
+
+
+@dashboard_bp.route("/api/summary")
+@login_required
+def api_workspace_summary():
+    """Return authenticated JSON summary of defect clarity and active counts."""
+    s = build_analytics_summary()
+    return jsonify(
+        {
+            "total_bugs": s["total_bugs"],
+            "open_active_count": s["open_active_count"],
+            "fixed_count": s["fixed_count"],
+            "unable_count": s["unable_count"],
+            "avg_confidence": s["avg_confidence"],
+            "total_steps": s["total_steps"],
+            "total_evidence": s["total_evidence"],
+        }
     )
