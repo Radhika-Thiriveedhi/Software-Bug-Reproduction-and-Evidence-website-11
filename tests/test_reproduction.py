@@ -77,3 +77,15 @@ def test_add_edit_reorder_and_delete_steps(client, app, sample_users, sample_pro
             .all()
         )
         assert [s.step_number for s in remaining] == [1, 2]
+
+def test_add_step_empty_instruction_rejected(app, sample_users, sample_project):
+    from services.reproduction_service import add_step
+    from models import Bug
+
+    bug = Bug(project_id=sample_project.id, bug_code='EMP-900', title='Step error test', reporter_id=sample_users['tester'].id)
+    from extensions import db
+    db.session.add(bug)
+    db.session.commit()
+    import pytest
+    with pytest.raises(ValueError):
+        add_step(bug, '   ')
