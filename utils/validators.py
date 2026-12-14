@@ -40,3 +40,12 @@ def validate_project_key(key: str, fallback_name: str = "") -> str:
     else:
         derived = "RC"
     return derived if len(derived) >= 2 else (derived + "PRJ")[:4]
+
+
+
+def is_valid_repo_url(url: str | None) -> bool:
+    """Validate optional HTTP/HTTPS repository URL strings safely."""
+    clean = (url or "").strip()
+    if not clean:
+        return True
+    return clean.startswith("https://") or clean.startswith("http://")
