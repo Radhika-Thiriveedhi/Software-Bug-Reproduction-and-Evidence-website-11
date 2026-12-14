@@ -8,3 +8,4 @@ python scripts/verify_platform.py
 pytest -v
 ```
 - Covered `test/readiness-classifier-tiers` in `tests/test_bug_status.py`.
+- Covered `test/history-summary-counts` in `tests/test_bug_status.py`.
