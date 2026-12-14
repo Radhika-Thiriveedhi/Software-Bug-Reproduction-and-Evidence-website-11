@@ -59,3 +59,8 @@ def test_evidence_file_download_applies_csp_sandbox_header(client, app, sample_u
         eid = Evidence.query.first().id
     fres = client.get(f'/evidence/{eid}/file')
     assert fres.status_code == 200 and fres.headers.get('Content-Security-Policy') == 'sandbox'
+
+def test_is_safe_redirect_url_rejects_empty_and_none(app):
+    with app.test_request_context('/'):
+        assert is_safe_redirect_url('') is False
+        assert is_safe_redirect_url(None) is False
