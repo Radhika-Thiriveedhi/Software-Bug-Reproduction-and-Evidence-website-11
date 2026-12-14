@@ -22,3 +22,20 @@ from utils.helpers import is_safe_redirect_url, sanitize_csv_cell
 )
 def test_csv_formula_cell_sanitization(raw, expected):
     assert sanitize_csv_cell(raw) == expected
+
+
+
+def test_redirect_guard_blocks_scheme_relative_and_backslashes(app):
+    with app.test_request_context("/"):
+        assert is_safe_redirect_url("/dashboard") is True
+        assert is_safe_redirect_url("//evil.example") is False
+        assert is_safe_redirect_url("/\\evil.example") is False
+        assert is_safe_redirect_url("https://evil.example") is False
+
+
+def test_csv_export_neutralizes_injected_formula_title(client, app, sample_users, sample_project):
+    login_client(client, "tester@test.local")
+    report_bug_post(client, sample_project.id, '=HYPERLINK("http://evil","Click")', severity="High")
+    res = client.get("/reports/download/csv")
+    assert res.status_code == 200
+    assert b"'=HYPERLINK" in res.data
