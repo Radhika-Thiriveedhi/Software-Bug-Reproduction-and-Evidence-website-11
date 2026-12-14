@@ -76,3 +76,7 @@ def test_deactivated_user_cannot_sign_in(client, app, sample_users):
     db.session.commit()
     res = client.post('/login', data={'email': 'tester@test.local', 'password': 'Secret123'})
     assert res.status_code == 403
+
+def test_register_duplicate_email_returns_409(client, sample_users):
+    res = register_user(client, 'Duplicate User', 'tester@test.local')
+    assert res.status_code == 409
