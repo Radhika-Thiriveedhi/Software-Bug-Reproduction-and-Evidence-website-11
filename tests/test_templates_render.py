@@ -51,3 +51,9 @@ def test_role_dashboards_and_error_handlers(client, sample_users, sample_project
 
     r404 = client.get("/bugs/999999")
     assert r404.status_code == 404
+
+def test_bugs_directory_search_query_renders(client, app, sample_users, sample_project):
+    login_client(client, 'tester@test.local')
+    report_bug_post(client, sample_project.id, 'Searchable Timeout Defect')
+    res = client.get('/bugs?q=Timeout&severity=Medium')
+    assert res.status_code == 200 and b'Searchable Timeout Defect' in res.data
