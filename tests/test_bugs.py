@@ -109,3 +109,14 @@ def test_minimum_viable_bug_title_guard():
 def test_bug_edit_not_found_404(client, sample_users):
     login_client(client, 'tester@test.local')
     assert client.get('/bugs/999999/edit').status_code == 404
+
+def test_empty_comment_post_returns_400(client, app, sample_users, sample_project):
+    from models import Bug
+    from tests.conftest import report_bug_post
+
+    login_client(client, 'tester@test.local')
+    report_bug_post(client, sample_project.id, 'Empty comment validation bug')
+    with app.app_context():
+        bid = Bug.query.first().id
+    res = client.post(f'/bugs/{bid}/comments', data={'comment': ' '})
+    assert res.status_code == 400
