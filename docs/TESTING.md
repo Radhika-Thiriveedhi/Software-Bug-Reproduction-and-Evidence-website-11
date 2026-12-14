@@ -21,3 +21,4 @@ pytest -v
 - Covered `test/projects-archive-toggle` in `tests/test_projects.py`.
 - Covered `test/comments-empty-body-400` in `tests/test_bugs.py`.
 - Covered `test/bugs-edit-short-title-400` in `tests/test_bugs.py`.
+- Covered `test/admin-create-duplicate-user-redirect` in `tests/test_demo_seed.py`.
