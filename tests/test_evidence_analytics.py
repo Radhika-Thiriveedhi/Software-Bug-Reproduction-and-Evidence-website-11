@@ -1,0 +1,23 @@
+"""Tests for evidence coverage metrics, triage readiness ratios, and contributor APIs."""
+
+from __future__ import annotations
+
+import io
+from types import SimpleNamespace
+
+from services.bug_service import compute_project_triage_ratio, list_critical_unassigned_bugs
+from services.evidence_service import compute_bug_evidence_coverage, compute_total_evidence_bytes
+from tests.conftest import login_client, report_bug_post
+from utils.validators import is_valid_confidence_threshold, is_valid_repo_url
+
+
+def test_evidence_coverage_and_bytes_unit():
+    bug = SimpleNamespace(
+        evidence_items=[
+            SimpleNamespace(step_id=1, file_type="screenshot", file_size=2048),
+            SimpleNamespace(step_id=None, file_type="log", file_size=512),
+        ]
+    )
+    cov = compute_bug_evidence_coverage(bug)
+    assert cov == {"total_items": 2, "step_linked_items": 1, "has_log": True, "has_visual": True}
+    assert compute_total_evidence_bytes(bug.evidence_items) == 2560
