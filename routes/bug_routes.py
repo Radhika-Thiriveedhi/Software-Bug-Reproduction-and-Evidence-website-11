@@ -288,3 +288,61 @@ def bug_timeline(bug_id: int):
     if not bug:
         abort(404)
     return render_template("bugs/bug_timeline.html", bug=bug)
+
+
+
+@bug_bp.route("/api/bugs/<int:bug_id>/dossier")
+@login_required
+def api_bug_dossier(bug_id: int):
+    """Return structured JSON reproduction dossier including steps and completeness."""
+    bug = db.session.get(Bug, bug_id)
+    if not bug:
+        return jsonify({"error": "Bug not found"}), 404
+    comp = evaluate_bug_completeness(bug)
+    return jsonify(
+        {
+            "id": bug.id,
+            "bug_code": bug.display_key,
+            "title": bug.title,
+            "severity": bug.severity,
+            "status": bug.status,
+            "confidence_score": bug.confidence_score,
+            "is_ready_for_triage": comp["is_ready_for_triage"],
+            "missing_items": comp["missing_items"],
+            "steps_count": len(bug.steps),
+            "evidence_count": len(bug.evidence_items),
+        }
+    )
+
+
+
+@bug_bp.route("/api/bugs/filter")
+@login_required
+def api_filter_bugs():
+    """Return filtered bug tickets serialized cleanly for automation clients."""
+    filters = {
+        "q": request.args.get("q", ""),
+        "project_id": request.args.get("project_id", ""),
+        "severity": request.args.get("severity", ""),
+        "status": request.args.get("status", ""),
+        "assignee_id": request.args.get("assignee_id", ""),
+        "min_confidence": request.args.get("min_confidence", ""),
+        "sort": request.args.get("sort", "updated"),
+    }
+    bugs = filter_bugs(filters)
+    return jsonify(
+        {
+            "count": len(bugs),
+            "bugs": [
+                {
+                    "id": b.id,
+                    "bug_code": b.display_key,
+                    "title": b.title,
+                    "severity": b.severity,
+                    "status": b.status,
+                    "confidence_score": b.confidence_score,
+                }
+                for b in bugs
+            ],
+        }
+    )
