@@ -60,3 +60,6 @@ def test_api_evidence_summary_filters_by_bug_id(client, app, sample_users, sampl
         bid = Bug.query.first().id
     res = client.get(f'/api/evidence/summary?bug_id={bid}')
     assert res.status_code == 200 and res.get_json()['total'] == 0
+
+def test_api_notifications_summary_requires_auth(client):
+    assert client.get('/api/notifications/summary').status_code == 302
