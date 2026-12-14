@@ -1,0 +1,41 @@
+"""Tests for demo workspace seeding, row diagnostics, and RBAC permission guards."""
+
+from __future__ import annotations
+
+from app import (
+    _ensure_runtime_directories,
+    create_app,
+    is_seed_populated,
+    seed_sample_data,
+    summarize_workspace_counts,
+)
+from extensions import db
+from tests.conftest import login_client
+
+
+def test_seed_demo_data_populates_tables_cleanly(tmp_path):
+    app = create_app(config_name="testing", seed_demo=False)
+    app.config.update(
+        UPLOAD_FOLDER=tmp_path / "uploads",
+        EXPORT_FOLDER=tmp_path / "exports",
+        INSTANCE_DIR=tmp_path / "instance",
+    )
+    _ensure_runtime_directories(app)
+    with app.app_context():
+        seed_sample_data(app)
+        assert is_seed_populated() is True
+        counts = summarize_workspace_counts()
+        assert counts["users"] >= 3
+        assert counts["projects"] >= 2
+        assert counts["bugs"] >= 3
+        db.session.remove()
+        db.drop_all()
+
+
+
+def test_tester_cannot_access_admin_users_console(client, sample_users):
+    login_client(client, "tester@test.local")
+    res = client.get("/admin/users")
+    assert res.status_code == 403
+    api_err = client.get("/admin/users", headers={"Accept": "application/json"})
+    assert api_err.status_code in (403,)
