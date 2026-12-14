@@ -232,3 +232,13 @@ def list_critical_unassigned_bugs(project_id: int | None = None, limit: int = 10
     if project_id:
         q = q.filter_by(project_id=project_id)
     return q.order_by(Bug.confidence_score.desc(), Bug.id.asc()).limit(capped).all()
+
+
+
+def compute_project_triage_ratio(bugs: list[Bug]) -> dict:
+    """Return total, triage-ready (>=80 confidence), and readiness percentage for a project."""
+    total = len(bugs)
+    if total == 0:
+        return {"total": 0, "triage_ready": 0, "ready_pct": 0.0}
+    ready = sum(1 for b in bugs if b.confidence_score >= 80)
+    return {"total": total, "triage_ready": ready, "ready_pct": round((ready / total) * 100.0, 1)}
