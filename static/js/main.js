@@ -1,4 +1,15 @@
 document.addEventListener("DOMContentLoaded", () => {
+  // Prevent duplicate POST submissions on repeated clicks
+  document.querySelectorAll('form[method="post"], form[method="POST"]').forEach((form) => {
+    form.addEventListener("submit", (evt) => {
+      if (evt.defaultPrevented) return;
+      if (form.dataset.submitted === "1") {
+        evt.preventDefault();
+        return;
+      }
+      form.dataset.submitted = "1";
+    });
+  });
   // Mobile sidebar drawer toggle
   const menuBtn = document.querySelector("[data-menu-toggle]");
   const sidebar = document.querySelector("[data-sidebar]");

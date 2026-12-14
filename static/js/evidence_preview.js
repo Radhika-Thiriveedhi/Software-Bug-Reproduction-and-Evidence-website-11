@@ -6,8 +6,15 @@ document.addEventListener("DOMContentLoaded", () => {
   if (fileInput && previewBox) {
     fileInput.addEventListener("change", () => {
       const file = fileInput.files?.[0];
-      previewBox.innerHTML = "";
+      previewBox.replaceChildren();
       if (!file) return;
+      if (file.size === 0) {
+        const err = document.createElement("p");
+        err.className = "text-rust";
+        err.textContent = "Selected file is empty (0 bytes) and cannot be uploaded.";
+        previewBox.appendChild(err);
+        return;
+      }
 
       const ext = (file.name.split(".").pop() || "").toLowerCase();
       if (typeSelect) {
