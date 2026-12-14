@@ -64,3 +64,13 @@ def test_evidence_coverage_updates_after_log_upload(client, app, sample_users, s
     )
     ec = client.get(f"/api/bugs/{bid}/evidence-coverage").get_json()
     assert ec["has_log"] is True and ec["total_bytes"] > 0
+
+
+
+def test_triage_and_coverage_auth_and_404(client, sample_users):
+    assert client.get("/api/projects/1/triage-metrics").status_code == 302
+    assert client.get("/api/bugs/1/evidence-coverage").status_code == 302
+
+    login_client(client, "tester@test.local")
+    assert client.get("/api/projects/999999/triage-metrics").status_code == 404
+    assert client.get("/api/bugs/999999/evidence-coverage").status_code == 404
