@@ -29,3 +29,20 @@ def test_project_triage_ratio_empty_and_populated():
     sample = [SimpleNamespace(confidence_score=90), SimpleNamespace(confidence_score=40)]
     res = compute_project_triage_ratio(sample)
     assert res == {"total": 2, "triage_ready": 1, "ready_pct": 50.0}
+
+
+
+def test_triage_metrics_and_evidence_coverage_apis(client, app, sample_users, sample_project):
+    from models import Bug
+
+    login_client(client, "tester@test.local")
+    report_bug_post(client, sample_project.id, "Critical unassigned timeout defect", severity="Critical")
+    with app.app_context():
+        bid = Bug.query.first().id
+
+    tm = client.get(f"/api/projects/{sample_project.id}/triage-metrics")
+    assert tm.status_code == 200
+    assert len(tm.get_json()["urgent_unassigned"]) >= 1
+
+    ec = client.get(f"/api/bugs/{bid}/evidence-coverage")
+    assert ec.status_code == 200 and ec.get_json()["bug_id"] == bid
