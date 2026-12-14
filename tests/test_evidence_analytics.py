@@ -46,3 +46,21 @@ def test_triage_metrics_and_evidence_coverage_apis(client, app, sample_users, sa
 
     ec = client.get(f"/api/bugs/{bid}/evidence-coverage")
     assert ec.status_code == 200 and ec.get_json()["bug_id"] == bid
+
+
+
+def test_evidence_coverage_updates_after_log_upload(client, app, sample_users, sample_project):
+    from models import Bug
+
+    login_client(client, "tester@test.local")
+    report_bug_post(client, sample_project.id, "Upload triggers coverage change")
+    with app.app_context():
+        bid = Bug.query.first().id
+
+    client.post(
+        f"/bugs/{bid}/evidence/upload",
+        data={"file_type": "log", "evidence_file": (io.BytesIO(b"ERR line"), "err.log")},
+        content_type="multipart/form-data",
+    )
+    ec = client.get(f"/api/bugs/{bid}/evidence-coverage").get_json()
+    assert ec["has_log"] is True and ec["total_bytes"] > 0
