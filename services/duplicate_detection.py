@@ -165,3 +165,9 @@ def find_similar_bugs(
 def is_strong_duplicate_match(similarity_percent: int | float, threshold: int = 60) -> bool:
     """Flag matches exceeding strong duplicate similarity cutoff."""
     return float(similarity_percent) >= float(threshold)
+
+
+
+def count_high_confidence_duplicates(matches: list[dict], min_pct: int = 60) -> int:
+    """Count candidate duplicates above min_pct similarity."""
+    return sum(1 for m in matches if int(m.get("similarity_percent", 0)) >= int(min_pct))
