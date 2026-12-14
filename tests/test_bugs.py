@@ -89,3 +89,12 @@ def test_filter_bugs_by_query_and_severity(client, app, sample_users, sample_pro
     assert res.status_code == 200
     assert b"Invoice PDF crashes on export" in res.data
     assert b"Footer alignment slightly shifted" not in res.data
+
+
+def test_has_complete_browser_os_helper(app, sample_users, sample_project):
+    from types import SimpleNamespace
+    from services.environment_service import has_complete_browser_os
+
+    assert has_complete_browser_os(None) is False
+    assert has_complete_browser_os(SimpleNamespace(browser='Chrome', os='')) is False
+    assert has_complete_browser_os(SimpleNamespace(browser='Chrome', os='Linux')) is True
