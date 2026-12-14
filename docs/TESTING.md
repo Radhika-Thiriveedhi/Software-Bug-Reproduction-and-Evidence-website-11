@@ -17,3 +17,4 @@ pytest -v
 - Covered `test/api-notifications-unread-json` in `tests/test_api_endpoints.py`.
 - Covered `test/api-reproduction-stats-auth` in `tests/test_phase2_apis.py`.
 - Covered `test/evidence-missing-404` in `tests/test_evidence.py`.
+- Covered `test/reproduction-move-step-noop` in `tests/test_reproduction.py`.
