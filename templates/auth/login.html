@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import auth_shell_top, flash_messages_stack %}
 {% set public_layout = true %}
 {% block title %}Sign In{% endblock %}
 
@@ -7,43 +8,24 @@
 {% endblock %}
 
 {% block public_content %}
-<div class="auth-page">
-  <header class="public-header">
-    <a href="{{ url_for('auth.index') }}" class="flex-row" style="color:var(--ink); font-weight:700;">
-      <img class="brand-logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="ReproCase mark">
-      <span>ReproCase</span>
-    </a>
-    <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-sm">Create Account</a>
-  </header>
-
-  <div class="auth-container">
-    <section class="auth-showcase">
-      <span class="badge tone-terracotta" style="margin-bottom:0.8rem;">QA &amp; Engineering Workbench</span>
-      <h2>Every bug report deserves clean steps and real evidence.</h2>
-      <p style="color:#c9c1b4; font-size:0.94rem;">
-        Sign in to report defects, verify step-by-step reproduction checklists, inspect console logs, and track resolution history.
-      </p>
-      <ul class="auth-checklist">
-        <li><span class="auth-dot"></span><span><strong>Testers:</strong> Build ordered steps, check completeness scores, and pin screenshots to exact steps.</span></li>
-        <li><span class="auth-dot"></span><span><strong>Developers:</strong> Run verification checklists, log debugging notes, and update status cleanly.</span></li>
-        <li><span class="auth-dot"></span><span><strong>Admins:</strong> Manage team roles, project assignments, audit logs, and QA exports.</span></li>
-      </ul>
-    </section>
-
+{{ auth_shell_top(
+  url_for('auth.register'),
+  'Create Account',
+  'tone-terracotta',
+  'QA & Engineering Workbench',
+  'Every bug report deserves clean steps and real evidence.',
+  'Sign in to report defects, verify step-by-step reproduction checklists, inspect console logs, and track resolution history.',
+  [
+    'Testers: Build ordered steps, check completeness scores, and pin screenshots to exact steps.',
+    'Developers: Run verification checklists, log debugging notes, and update status cleanly.',
+    'Admins: Manage team roles, project assignments, audit logs, and QA exports.'
+  ]
+) }}
     <section class="auth-card">
       <h1 style="font-size:1.45rem;">Sign in to ReproCase</h1>
       <p class="text-muted" style="font-size:0.9rem; margin-bottom:1.1rem;">Enter your team credentials below.</p>
-
       {% with messages = get_flashed_messages(with_categories=true) %}
-        {% if messages %}
-        <div class="flash-stack">
-          {% for category, message in messages %}
-          <div class="alert alert-{{ category if category in ['success', 'error', 'warning', 'info'] else 'info' }}">
-            <span>{{ message }}</span>
-          </div>
-          {% endfor %}
-        </div>
-        {% endif %}
+        {{ flash_messages_stack(messages, dismissible=false) }}
       {% endwith %}
 
       <form method="post" action="{{ url_for('auth.login', next=request.args.get('next', '')) }}">
