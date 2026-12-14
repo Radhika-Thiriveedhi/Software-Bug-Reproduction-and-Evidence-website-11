@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import table_head %}
 {% block title %}Bug Summary Report{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('reports.reports_home') }}">Reports</a> / <strong>Bug Summary</strong>{% endblock %}
 
@@ -18,19 +19,7 @@
   {% if summary.bugs %}
   <div class="table-wrap">
     <table class="data-table">
-      <thead>
-        <tr>
-          <th>Key</th>
-          <th>Title</th>
-          <th>Project</th>
-          <th>Severity</th>
-          <th>Status</th>
-          <th>Steps</th>
-          <th>Evidence</th>
-          <th>Environment</th>
-          <th>Clarity</th>
-        </tr>
-      </thead>
+      {{ table_head(['Key', 'Title', 'Project', 'Severity', 'Status', 'Steps', 'Evidence', 'Environment', 'Clarity']) }}
       <tbody>
         {% for bug in summary.bugs %}
         <tr>

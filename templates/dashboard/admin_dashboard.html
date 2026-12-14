@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import table_head %}
 {% block title %}Admin Console{% endblock %}
 {% block breadcrumb %}<span>ReproCase</span> / <strong>Admin Console</strong>{% endblock %}
 
@@ -46,15 +47,7 @@
     {% if unassigned_bugs %}
     <div class="table-wrap">
       <table class="data-table">
-        <thead>
-          <tr>
-            <th>Key</th>
-            <th>Title</th>
-            <th>Severity</th>
-            <th>Clarity</th>
-            <th>Assign</th>
-          </tr>
-        </thead>
+        {{ table_head(['Key', 'Title', 'Severity', 'Clarity', 'Assign']) }}
         <tbody>
           {% for bug in unassigned_bugs %}
           <tr>
