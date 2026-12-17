@@ -265,3 +265,18 @@ def api_project_triage_metrics(project_id: int):
             ],
         }
     )
+
+
+
+@project_bp.route("/api/projects/<int:project_id>/environments")
+@login_required
+def api_project_environments(project_id: int):
+    """Expose distinct browser and operating system counts for a tracked project."""
+    from services.environment_service import summarize_project_environments
+
+    project = db.session.get(Project, project_id)
+    if not project:
+        return jsonify({"error": "Project not found"}), 404
+    matrix = summarize_project_environments(project.bugs.all())
+    matrix["project_id"] = project.id
+    return jsonify(matrix)
