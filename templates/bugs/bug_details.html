@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import step_card_body %}
+{% from '_macros.html' import comment_card, evidence_card, step_card_body %}
 {% block title %}{{ bug.display_key }} · {{ bug.title }}{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <strong>{{ bug.display_key }}</strong>{% endblock %}
 
@@ -88,33 +88,7 @@
       {% if bug.evidence_items %}
       <div class="evidence-grid">
         {% for ev in bug.evidence_items %}
-        <div class="evidence-card">
-          <div class="evidence-thumb">
-            {% if ev.file_type == 'screenshot' %}
-              <img src="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id) }}" alt="{{ ev.file_name }}">
-            {% else %}
-              <span class="evidence-type-placeholder">{{ ev.file_type|upper }} · {{ ev.human_size }}</span>
-            {% endif %}
-          </div>
-          <div class="evidence-card-body">
-            <div class="flex-between">
-              <span class="badge tone-{{ 'terracotta' if ev.file_type == 'screenshot' else ('amber' if ev.file_type == 'log' else 'pewter') }}">{{ ev.file_type }}</span>
-              {% if ev.step %}
-                <span class="badge tone-sage">Step #{{ ev.step.step_number }}</span>
-              {% else %}
-                <span class="badge tone-pewter">Overall Bug</span>
-              {% endif %}
-            </div>
-            <strong style="font-size:0.88rem; word-break:break-word;">{{ ev.file_name }}</strong>
-            {% if ev.caption %}
-              <p class="text-muted" style="font-size:0.8rem; margin:0;">{{ ev.caption }}</p>
-            {% endif %}
-            <div class="flex-between" style="margin-top:auto; padding-top:0.35rem;">
-              <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="btn btn-secondary btn-sm">Inspect</a>
-              <a href="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id, download=1) }}" class="btn btn-ghost btn-sm">Download</a>
-            </div>
-          </div>
-        </div>
+          {{ evidence_card(ev) }}
         {% endfor %}
       </div>
       {% else %}
@@ -129,17 +103,7 @@
       </div>
       <div class="comment-thread" style="margin-bottom:1rem;">
         {% for item in bug.comments %}
-        <div class="comment-card comment-{{ 'status' if item.comment_type == 'status_note' else 'investigation' }}">
-          <div class="flex-between" style="margin-bottom:0.35rem;">
-            <div class="flex-row">
-              <strong>{{ item.author.name }}</strong>
-              <span class="badge tone-pewter">{{ item.author.role_label }}</span>
-              <span class="badge tone-amber">{{ item.type_label }}</span>
-            </div>
-            <span class="text-soft" style="font-size:0.78rem;">{{ format_datetime(item.created_at) }}</span>
-          </div>
-          <div style="white-space:pre-line;">{{ item.comment }}</div>
-        </div>
+          {{ comment_card(item, format_datetime(item.created_at)) }}
         {% else %}
         <p class="text-muted">No investigation comments posted yet.</p>
         {% endfor %}

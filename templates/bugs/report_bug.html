@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import severity_priority_selects %}
 {% block title %}Report Bug{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <strong>Report Defect</strong>{% endblock %}
 
@@ -80,24 +81,7 @@
       </div>
     </div>
 
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="severity">Severity</label>
-        <select id="severity" name="severity">
-          {% for sev in severities %}
-            <option value="{{ sev }}" {% if form.get('severity', 'Medium') == sev %}selected{% endif %}>{{ sev }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="form-group">
-        <label for="priority">Priority</label>
-        <select id="priority" name="priority">
-          {% for pri in priorities %}
-            <option value="{{ pri }}" {% if form.get('priority', 'P3 - Normal') == pri %}selected{% endif %}>{{ pri }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
+    {{ severity_priority_selects(severities, priorities, form.get('severity', 'Medium'), form.get('priority', 'P3 - Normal')) }}
 
     {% if current_user.role in ('admin', 'developer') %}
     <div class="form-group">

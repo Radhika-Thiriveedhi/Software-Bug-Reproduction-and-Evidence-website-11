@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import bar_meter_list %}
 {% block title %}QA Reports &amp; Analytics{% endblock %}
 {% block breadcrumb %}<span>ReproCase</span> / <strong>QA Reports</strong>{% endblock %}
 
@@ -52,36 +53,12 @@
 <div class="grid-2">
   <section class="card">
     <div class="card-header"><h2>Severity Distribution</h2></div>
-    <div class="bar-chart-list">
-      {% for item in summary.severity_breakdown %}
-      <div>
-        <div class="bar-row-head">
-          <strong>{{ item.label }}</strong>
-          <span class="text-muted">{{ item.count }} ({{ item.percent }}%)</span>
-        </div>
-        <div class="meter-track">
-          <div class="meter-fill {{ 'rust' if item.label == 'Critical' else ('terracotta' if item.label == 'High' else ('amber' if item.label == 'Medium' else 'sage')) }}" style="width:{{ item.percent }}%;"></div>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
+    {{ bar_meter_list(summary.severity_breakdown, 'severity') }}
   </section>
 
   <section class="card">
     <div class="card-header"><h2>Lifecycle Status Breakdown</h2></div>
-    <div class="bar-chart-list">
-      {% for item in summary.status_breakdown %}
-      <div>
-        <div class="bar-row-head">
-          <strong>{{ item.label }}</strong>
-          <span class="text-muted">{{ item.count }} ({{ item.percent }}%)</span>
-        </div>
-        <div class="meter-track">
-          <div class="meter-fill {{ 'sage' if item.label in ('Fixed', 'Closed') else ('rust' if item.label == 'Unable to Reproduce' else 'terracotta') }}" style="width:{{ item.percent }}%;"></div>
-        </div>
-      </div>
-      {% endfor %}
-    </div>
+    {{ bar_meter_list(summary.status_breakdown, 'status') }}
   </section>
 </div>
 {% endblock %}

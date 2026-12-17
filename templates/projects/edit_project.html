@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import member_checkbox_list %}
 {% block title %}Edit {{ project.project_name }}{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('projects.list_projects') }}">Projects</a> / <a href="{{ url_for('projects.project_details', project_id=project.id) }}">{{ project.project_key }}</a> / <strong>Edit</strong>{% endblock %}
 
@@ -40,17 +41,7 @@
 
     <div class="form-group">
       <label>Team Members</label>
-      <div class="grid-2" style="gap:0.55rem;">
-        {% for user in users %}
-        <label class="role-option" style="padding:0.5rem 0.65rem;">
-          <input type="checkbox" name="member_ids" value="{{ user.id }}" {% if user.id in selected_ids %}checked{% endif %} style="width:auto; accent-color:var(--terracotta);">
-          <div>
-            <strong style="font-size:0.86rem;">{{ user.name }}</strong>
-            <div class="text-soft" style="font-size:0.76rem;">{{ user.role_label }}</div>
-          </div>
-        </label>
-        {% endfor %}
-      </div>
+      {{ member_checkbox_list(users, selected_ids) }}
     </div>
 
     <div class="flex-row">

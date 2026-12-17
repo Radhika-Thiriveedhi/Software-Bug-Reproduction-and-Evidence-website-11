@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import evidence_card %}
 {% block title %}Evidence Vault{% endblock %}
 {% block breadcrumb %}<span>ReproCase</span> / <strong>Evidence Vault</strong>{% endblock %}
 
@@ -32,34 +33,7 @@
 {% if items %}
 <div class="evidence-grid">
   {% for ev in items %}
-  <div class="evidence-card">
-    <div class="evidence-thumb">
-      {% if ev.file_type == 'screenshot' %}
-        <img src="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id) }}" alt="{{ ev.file_name }}">
-      {% else %}
-        <span class="evidence-type-placeholder">{{ ev.file_type|upper }} · {{ ev.human_size }}</span>
-      {% endif %}
-    </div>
-    <div class="evidence-card-body">
-      <div class="flex-between">
-        <a href="{{ url_for('bugs.bug_details', bug_id=ev.bug_id) }}" class="mono"><strong>{{ ev.bug.display_key }}</strong></a>
-        {% if ev.step %}
-          <span class="badge tone-sage">Step #{{ ev.step.step_number }}</span>
-        {% else %}
-          <span class="badge tone-pewter">Overall Bug</span>
-        {% endif %}
-      </div>
-      <strong style="font-size:0.9rem; word-break:break-word;">{{ ev.file_name }}</strong>
-      {% if ev.caption %}
-        <p class="text-muted" style="font-size:0.8rem; margin:0;">{{ ev.caption }}</p>
-      {% endif %}
-      <div class="text-soft" style="font-size:0.76rem;">Uploaded by {{ ev.uploader.name }} · {{ time_ago(ev.uploaded_at) }}</div>
-      <div class="flex-between" style="margin-top:auto; padding-top:0.35rem;">
-        <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="btn btn-secondary btn-sm">Inspect</a>
-        <a href="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id, download=1) }}" class="btn btn-ghost btn-sm">Download</a>
-      </div>
-    </div>
-  </div>
+    {{ evidence_card(ev, show_bug_key=true, ago_text=time_ago(ev.uploaded_at)) }}
   {% endfor %}
 </div>
 {% else %}
