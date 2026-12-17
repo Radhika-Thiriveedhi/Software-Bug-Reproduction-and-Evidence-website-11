@@ -76,3 +76,118 @@
     {% endif %}
   </div>
 {%- endmacro %}
+
+
+{% macro evidence_card(ev, show_bug_key=false, ago_text='') -%}
+  <div class="evidence-card">
+    <div class="evidence-thumb">
+      {% if ev.file_type == 'screenshot' %}
+        <img src="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id) }}" alt="{{ ev.file_name }}">
+      {% else %}
+        <span class="evidence-type-placeholder">{{ ev.file_type|upper }} · {{ ev.human_size }}</span>
+      {% endif %}
+    </div>
+    <div class="evidence-card-body">
+      <div class="flex-between">
+        {% if show_bug_key %}
+          <a href="{{ url_for('bugs.bug_details', bug_id=ev.bug_id) }}" class="mono"><strong>{{ ev.bug.display_key }}</strong></a>
+        {% else %}
+          <span class="badge tone-{{ 'terracotta' if ev.file_type == 'screenshot' else ('amber' if ev.file_type == 'log' else 'pewter') }}">{{ ev.file_type }}</span>
+        {% endif %}
+        {% if ev.step %}
+          <span class="badge tone-sage">Step #{{ ev.step.step_number }}</span>
+        {% else %}
+          <span class="badge tone-pewter">Overall Bug</span>
+        {% endif %}
+      </div>
+      <strong style="font-size:0.{{ '9' if show_bug_key else '88' }}rem; word-break:break-word;">{{ ev.file_name }}</strong>
+      {% if ev.caption %}<p class="text-muted" style="font-size:0.8rem; margin:0;">{{ ev.caption }}</p>{% endif %}
+      {% if show_bug_key %}<div class="text-soft" style="font-size:0.76rem;">Uploaded by {{ ev.uploader.name }} · {{ ago_text }}</div>{% endif %}
+      <div class="flex-between" style="margin-top:auto; padding-top:0.35rem;">
+        <a href="{{ url_for('evidence.evidence_details', evidence_id=ev.id) }}" class="btn btn-secondary btn-sm">Inspect</a>
+        <a href="{{ url_for('evidence.serve_evidence_file', evidence_id=ev.id, download=1) }}" class="btn btn-ghost btn-sm">Download</a>
+      </div>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro comment_card(item, formatted_ts, time_size='0.78rem') -%}
+  <div class="comment-card comment-{{ 'status' if item.comment_type == 'status_note' else 'investigation' }}">
+    <div class="flex-between" style="margin-bottom:0.35rem;">
+      <div class="flex-row">
+        <strong>{{ item.author.name }}</strong>
+        <span class="badge tone-pewter">{{ item.author.role_label }}</span>
+        <span class="badge tone-amber">{{ item.type_label }}</span>
+      </div>
+      <span class="text-soft" style="font-size:{{ time_size }};">{{ formatted_ts }}</span>
+    </div>
+    <div style="white-space:pre-line;">{{ item.comment }}</div>
+  </div>
+{%- endmacro %}
+
+{% macro error_card(badge_tone, badge_label, heading, message, href, btn_label, public=false) -%}
+  {% if public %}<div class="public-container" style="max-width:620px; text-align:center;">{% endif %}
+  <div class="card"{% if not public %} style="max-width:620px; margin:2.5rem auto; text-align:center; padding:2.2rem;"{% endif %}>
+    <span class="badge {{ badge_tone }}" style="margin-bottom:0.75rem;">{{ badge_label }}</span>
+    <h1>{{ heading }}</h1>
+    <p class="text-muted">{{ message }}</p>
+    <a href="{{ href }}" class="btn btn-primary">{{ btn_label }}</a>
+  </div>
+  {% if public %}</div>{% endif %}
+{%- endmacro %}
+
+{% macro member_checkbox_list(users, selected_ids=none) -%}
+  <div class="grid-2" style="gap:0.55rem;">
+    {% for user in users %}
+    <label class="role-option" style="padding:0.5rem 0.65rem;">
+      <input type="checkbox" name="member_ids" value="{{ user.id }}" {% if selected_ids is not none and user.id in selected_ids %}checked{% endif %} style="width:auto; accent-color:var(--terracotta);">
+      <div>
+        <strong style="font-size:0.86rem;">{{ user.name }}</strong>
+        <div class="text-soft" style="font-size:0.76rem;">{{ user.role_label }}</div>
+      </div>
+    </label>
+    {% endfor %}
+  </div>
+{%- endmacro %}
+
+{% macro severity_priority_selects(severities, priorities, selected_sev, selected_pri) -%}
+  <div class="form-grid">
+    <div class="form-group">
+      <label for="severity">Severity</label>
+      <select id="severity" name="severity">
+        {% for sev in severities %}
+          <option value="{{ sev }}" {% if selected_sev == sev %}selected{% endif %}>{{ sev }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="form-group">
+      <label for="priority">Priority</label>
+      <select id="priority" name="priority">
+        {% for pri in priorities %}
+          <option value="{{ pri }}" {% if selected_pri == pri %}selected{% endif %}>{{ pri }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+{%- endmacro %}
+
+{% macro bar_meter_list(items, tone_mode='severity') -%}
+  <div class="bar-chart-list">
+    {% for item in items %}
+    <div>
+      <div class="bar-row-head">
+        <strong>{{ item.label }}</strong>
+        <span class="text-muted">{{ item.count }} ({{ item.percent }}%)</span>
+      </div>
+      <div class="meter-track">
+        {% if tone_mode == 'severity' %}
+          {% set fill_cls = 'rust' if item.label == 'Critical' else ('terracotta' if item.label == 'High' else ('amber' if item.label == 'Medium' else 'sage')) %}
+        {% else %}
+          {% set fill_cls = 'sage' if item.label in ('Fixed', 'Closed') else ('rust' if item.label == 'Unable to Reproduce' else 'terracotta') %}
+        {% endif %}
+        <div class="meter-fill {{ fill_cls }}" style="width:{{ item.percent }}%;"></div>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+{%- endmacro %}
