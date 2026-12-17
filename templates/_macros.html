@@ -191,3 +191,29 @@
     {% endfor %}
   </div>
 {%- endmacro %}
+
+
+{% macro environment_profile_card(heading, values_map, with_placeholders=false) -%}
+  <div class="card">
+    <div class="card-header">
+      <h2>{{ heading }}</h2>
+      <button type="button" class="btn btn-secondary btn-sm" data-detect-env>Auto-detect Current Browser &amp; OS</button>
+    </div>
+    <div class="form-grid">
+      {% set specs = [
+        ('browser', 'Browser / Client' if with_placeholders else 'Browser', 'e.g. Google Chrome'),
+        ('browser_version', 'Browser Version', 'e.g. 131.0'),
+        ('os', 'Operating System', 'e.g. Windows 11, macOS 15, Ubuntu 24.04'),
+        ('device', 'Device Type' if with_placeholders else 'Device', 'e.g. Desktop, Pixel 8, iPhone 15'),
+        ('app_version', 'App Version / Build Tag' if with_placeholders else 'App Version', 'e.g. 2.4.1'),
+        ('screen_resolution', 'Viewport / Screen Resolution' if with_placeholders else 'Screen Resolution', 'e.g. 1920x1080'),
+      ] %}
+      {% for field_id, label_text, ph in specs %}
+      <div class="form-group">
+        <label for="{{ field_id }}">{{ label_text }}</label>
+        <input type="text" id="{{ field_id }}" name="{{ field_id }}" value="{{ values_map.get(field_id, '') }}"{% if with_placeholders %} placeholder="{{ ph }}"{% endif %}>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+{%- endmacro %}
