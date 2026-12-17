@@ -1,5 +1,5 @@
 from extensions import db
-from models.bug_history import BugHistory
+from services.bug_status_service import record_history
 from models.evidence import Evidence
 from models.reproduction_step import ReproductionStep
 from services.bug_validation import calculate_confidence_score
@@ -16,15 +16,13 @@ def _record_evidence_event(bug, details: str, actor_id: int | None) -> None:
     db.session.expire(bug, ["evidence_items"])
     calculate_confidence_score(bug)
     if actor_id:
-        db.session.add(
-            BugHistory(
-                bug_id=bug.id,
-                action_type="evidence_uploaded",
-                old_status=bug.status,
-                new_status=bug.status,
-                details=details,
-                changed_by=actor_id,
-            )
+        record_history(
+            bug,
+            "evidence_uploaded",
+            actor_id,
+            old_status=bug.status,
+            new_status=bug.status,
+            details=details,
         )
     db.session.commit()
 
