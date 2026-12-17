@@ -162,3 +162,16 @@ def move_step(
 
     db.session.commit()
     return True
+
+
+
+def summarize_bug_steps(bug) -> dict:
+    """Summarize step count, test-data attachment count, and expected outcome coverage."""
+    steps = list(bug.steps or [])
+    with_expected = sum(1 for s in steps if (s.expected_result or "").strip())
+    with_data = sum(1 for s in steps if (s.test_data or "").strip())
+    return {
+        "total_steps": len(steps),
+        "with_expected_result": with_expected,
+        "with_test_data": with_data,
+    }
