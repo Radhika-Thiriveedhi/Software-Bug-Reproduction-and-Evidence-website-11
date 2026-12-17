@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import severity_priority_selects %}
+{% from '_macros.html' import environment_profile_card, severity_priority_selects %}
 {% block title %}Edit {{ bug.display_key }}{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Edit</strong>{% endblock %}
 
@@ -72,38 +72,8 @@
     {% endif %}
   </div>
 
-  <div class="card">
-    <div class="card-header">
-      <h2>Environment Profile</h2>
-      <button type="button" class="btn btn-secondary btn-sm" data-detect-env>Auto-detect Current Browser &amp; OS</button>
-    </div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="browser">Browser</label>
-        <input type="text" id="browser" name="browser" value="{{ env.browser if env else '' }}">
-      </div>
-      <div class="form-group">
-        <label for="browser_version">Browser Version</label>
-        <input type="text" id="browser_version" name="browser_version" value="{{ env.browser_version if env else '' }}">
-      </div>
-      <div class="form-group">
-        <label for="os">Operating System</label>
-        <input type="text" id="os" name="os" value="{{ env.os if env else '' }}">
-      </div>
-      <div class="form-group">
-        <label for="device">Device</label>
-        <input type="text" id="device" name="device" value="{{ env.device if env else '' }}">
-      </div>
-      <div class="form-group">
-        <label for="app_version">App Version</label>
-        <input type="text" id="app_version" name="app_version" value="{{ env.app_version if env else '' }}">
-      </div>
-      <div class="form-group">
-        <label for="screen_resolution">Screen Resolution</label>
-        <input type="text" id="screen_resolution" name="screen_resolution" value="{{ env.screen_resolution if env else '' }}">
-      </div>
-    </div>
-  </div>
+  {% set env_map = {'browser': env.browser if env else '', 'browser_version': env.browser_version if env else '', 'os': env.os if env else '', 'device': env.device if env else '', 'app_version': env.app_version if env else '', 'screen_resolution': env.screen_resolution if env else ''} %}
+  {{ environment_profile_card('Environment Profile', env_map) }}
 
   <div class="flex-row">
     <button type="submit" class="btn btn-primary">Save Changes</button>
