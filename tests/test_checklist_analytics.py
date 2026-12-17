@@ -60,3 +60,13 @@ def test_project_environments_and_step_summary_apis(client, app, sample_users, s
 
     sr = client.get(f"/api/bugs/{bid}/step-summary")
     assert sr.status_code == 200 and sr.get_json()["actionable"] is True
+
+
+
+def test_day2_apis_require_login_and_return_404(client, sample_users):
+    assert client.get("/api/projects/1/environments").status_code == 302
+    assert client.get("/api/bugs/1/step-summary").status_code == 302
+
+    login_client(client, "dev@test.local")
+    assert client.get("/api/projects/999999/environments").status_code == 404
+    assert client.get("/api/bugs/999999/step-summary").status_code == 404
