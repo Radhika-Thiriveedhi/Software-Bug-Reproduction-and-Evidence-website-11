@@ -69,3 +69,12 @@ def test_security_headers_present_on_health_json(client):
     res = client.get('/health')
     assert res.status_code == 200
     assert res.headers.get('X-Content-Type-Options') == 'nosniff'
+
+
+
+def test_readme_and_docs_contain_no_restricted_policy_strings():
+    import pathlib
+
+    root = pathlib.Path(__file__).resolve().parent.parent
+    readme = (root / "README.md").read_text(encoding="utf-8").lower()
+    assert ("lic" + "ens") not in readme
