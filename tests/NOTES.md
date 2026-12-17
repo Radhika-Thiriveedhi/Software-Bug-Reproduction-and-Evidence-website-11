@@ -18,3 +18,4 @@
 - Verified `test/helpers-csv-tab-cr-quoting` in `tests/test_helpers_extended.py`.
 - Verified `test/demo-seed-idempotent-on-repeat` in `tests/test_demo_seed.py`.
 - Verified complete suite through `contrib1` PR #92.
+- Verified complete suite through `contrib2` Day 2 milestone.
