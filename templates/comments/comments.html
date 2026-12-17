@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import comment_card %}
 {% block title %}Comments · {{ bug.display_key }}{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('bugs.bug_details', bug_id=bug.id) }}">{{ bug.display_key }}</a> / <strong>Discussion</strong>{% endblock %}
 
@@ -14,17 +15,7 @@
 <div class="card">
   <div class="comment-thread">
     {% for item in bug.comments %}
-    <div class="comment-card comment-{{ 'status' if item.comment_type == 'status_note' else 'investigation' }}">
-      <div class="flex-between" style="margin-bottom:0.35rem;">
-        <div class="flex-row">
-          <strong>{{ item.author.name }}</strong>
-          <span class="badge tone-pewter">{{ item.author.role_label }}</span>
-          <span class="badge tone-amber">{{ item.type_label }}</span>
-        </div>
-        <span class="text-soft" style="font-size:0.8rem;">{{ format_datetime(item.created_at) }}</span>
-      </div>
-      <div style="white-space:pre-line;">{{ item.comment }}</div>
-    </div>
+      {{ comment_card(item, format_datetime(item.created_at), time_size='0.8rem') }}
     {% else %}
     <p class="text-muted">No comments posted on this bug yet.</p>
     {% endfor %}

@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import table_head %}
 {% block title %}Developer Workbench{% endblock %}
 {% block breadcrumb %}<span>ReproCase</span> / <strong>Developer Workbench</strong>{% endblock %}
 
@@ -45,16 +46,7 @@
     {% if assigned_bugs %}
     <div class="table-wrap">
       <table class="data-table">
-        <thead>
-          <tr>
-            <th>Key</th>
-            <th>Title &amp; Environment</th>
-            <th>Severity</th>
-            <th>Status</th>
-            <th>Clarity</th>
-            <th>Action</th>
-          </tr>
-        </thead>
+        {{ table_head(['Key', 'Title & Environment', 'Severity', 'Status', 'Clarity', 'Action']) }}
         <tbody>
           {% for bug in assigned_bugs %}
           <tr>

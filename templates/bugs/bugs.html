@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from '_macros.html' import table_head %}
 {% block title %}Bug Reports{% endblock %}
 {% block breadcrumb %}<span>ReproCase</span> / <strong>Bug Reports</strong>{% endblock %}
 
@@ -65,17 +66,7 @@
   {% if bugs %}
   <div class="table-wrap">
     <table class="data-table">
-      <thead>
-        <tr>
-          <th>Key</th>
-          <th>Title &amp; Environment</th>
-          <th>Severity</th>
-          <th>Status</th>
-          <th>Assignee</th>
-          <th>Completeness</th>
-          <th>Updated</th>
-        </tr>
-      </thead>
+      {{ table_head(['Key', 'Title & Environment', 'Severity', 'Status', 'Assignee', 'Completeness', 'Updated']) }}
       <tbody>
         {% for bug in bugs %}
         {% set tier_label, tier_tone = confidence_tier(bug.confidence_score) %}
