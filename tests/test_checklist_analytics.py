@@ -70,3 +70,20 @@ def test_day2_apis_require_login_and_return_404(client, sample_users):
     login_client(client, "dev@test.local")
     assert client.get("/api/projects/999999/environments").status_code == 404
     assert client.get("/api/bugs/999999/step-summary").status_code == 404
+
+
+
+def test_developer_can_read_checklist_analytics_and_report_summary(client, app, sample_users, sample_project):
+    login_client(client, "dev@test.local")
+    assert client.get(f"/api/projects/{sample_project.id}/environments").status_code == 200
+    assert client.get("/reports/summary").status_code == 200
+
+
+
+def test_empty_bugs_environment_matrix_returns_zero_counts():
+    assert summarize_project_environments([]) == {
+        "unique_browsers": [],
+        "unique_os": [],
+        "browser_count": 0,
+        "os_count": 0,
+    }
