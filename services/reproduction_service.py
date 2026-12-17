@@ -147,15 +147,13 @@ def move_step(
         item.step_number = new_num
 
     if actor_id:
-        db.session.add(
-            BugHistory(
-                bug_id=step.bug_id,
-                action_type="step_updated",
-                old_status=step.bug.status,
-                new_status=step.bug.status,
-                details=f"Reordered reproduction steps ({direction}).",
-                changed_by=actor_id,
-            )
+        record_history(
+            step.bug,
+            "step_updated",
+            actor_id,
+            old_status=step.bug.status,
+            new_status=step.bug.status,
+            details=f"Reordered reproduction steps ({direction}).",
         )
 
     db.session.commit()
