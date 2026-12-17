@@ -19,3 +19,4 @@
 - Verified `test/demo-seed-idempotent-on-repeat` in `tests/test_demo_seed.py`.
 - Verified complete suite through `contrib1` PR #92.
 - Verified complete suite through `contrib2` Day 2 milestone.
+- Completed Day 2 owner verification and security checks.
