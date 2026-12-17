@@ -37,7 +37,7 @@ def has_complete_browser_os(env) -> bool:
 
 
 def summarize_project_environments(bugs: list) -> dict:
-    """Count distinct browsers and OS platforms observed across bugs."""
+    """Aggregate distinct browser and operating system tags across a bug collection."""
     browsers: set[str] = set()
     operating_systems: set[str] = set()
     for b in bugs:
