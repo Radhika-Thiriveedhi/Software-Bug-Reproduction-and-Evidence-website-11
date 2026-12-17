@@ -33,3 +33,23 @@ def has_complete_browser_os(env) -> bool:
     if not env:
         return False
     return bool((env.browser or '').strip() and (env.os or '').strip())
+
+
+
+def summarize_project_environments(bugs: list) -> dict:
+    """Aggregate distinct browser and operating system tags across a bug collection."""
+    browsers: set[str] = set()
+    operating_systems: set[str] = set()
+    for b in bugs:
+        env = getattr(b, "primary_environment", None)
+        if env:
+            if (env.browser or "").strip():
+                browsers.add(env.browser.strip())
+            if (env.os or "").strip():
+                operating_systems.add(env.os.strip())
+    return {
+        "unique_browsers": sorted(browsers),
+        "unique_os": sorted(operating_systems),
+        "browser_count": len(browsers),
+        "os_count": len(operating_systems),
+    }
