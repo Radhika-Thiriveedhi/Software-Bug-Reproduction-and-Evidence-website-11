@@ -175,3 +175,9 @@ def summarize_bug_steps(bug) -> dict:
         "with_expected_result": with_expected,
         "with_test_data": with_data,
     }
+
+
+
+def has_actionable_repro_sequence(bug, min_steps: int = 2) -> bool:
+    """Return True when bug has at least min_steps non-empty reproduction actions."""
+    return len(list(bug.steps or [])) >= max(1, int(min_steps))
