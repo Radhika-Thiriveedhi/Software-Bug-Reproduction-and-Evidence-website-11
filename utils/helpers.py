@@ -85,3 +85,13 @@ def slugify_label(value: str | None, fallback: str = "report") -> str:
 
     cleaned = re.sub(r"[^a-z0-9]+", "-", (value or "").strip().lower()).strip("-")
     return cleaned or fallback
+
+
+
+def format_step_count_badge(count: int | None) -> str:
+    """Format reproduction step count with clean singular/plural grammar."""
+    try:
+        num = max(0, int(count or 0))
+    except (TypeError, ValueError):
+        num = 0
+    return "1 step" if num == 1 else f"{num} steps"
