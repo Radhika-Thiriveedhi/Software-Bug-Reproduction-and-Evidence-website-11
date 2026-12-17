@@ -89,7 +89,7 @@ def slugify_label(value: str | None, fallback: str = "report") -> str:
 
 
 def format_step_count_badge(count: int | None) -> str:
-    """Format reproduction step count with clean singular/plural grammar."""
+    """Return human-readable singular or plural badge text for step counts."""
     try:
         num = max(0, int(count or 0))
     except (TypeError, ValueError):
