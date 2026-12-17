@@ -87,3 +87,15 @@ def test_empty_bugs_environment_matrix_returns_zero_counts():
         "browser_count": 0,
         "os_count": 0,
     }
+
+
+
+def test_single_step_bug_is_not_marked_actionable(client, app, sample_users, sample_project):
+    from models import Bug
+
+    login_client(client, "tester@test.local")
+    report_bug_post(client, sample_project.id, "Single step bug check", **{"step_instruction[]": ["Only one click"]})
+    with app.app_context():
+        bid = Bug.query.first().id
+    res = client.get(f"/api/bugs/{bid}/step-summary")
+    assert res.status_code == 200 and res.get_json()["actionable"] is False
