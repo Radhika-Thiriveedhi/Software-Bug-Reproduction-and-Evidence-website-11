@@ -101,3 +101,18 @@ def test_move_step_invalid_direction_does_not_crash(app, sample_users, sample_pr
     step = add_step(bug, 'Click button')
     move_step(step, 'up')
     assert step.step_number == 1
+
+
+
+def test_move_step_records_history_entry(app, sample_users, sample_project):
+    from extensions import db
+    from models import Bug, BugHistory
+    from services.reproduction_service import add_step, move_step
+
+    bug = Bug(project_id=sample_project.id, bug_code="EMP-903", title="Reorder step history bug", reporter_id=sample_users["tester"].id)
+    db.session.add(bug)
+    db.session.commit()
+    add_step(bug, "First action", actor_id=sample_users["tester"].id)
+    s2 = add_step(bug, "Second action", actor_id=sample_users["tester"].id)
+    assert move_step(s2, "up", actor_id=sample_users["developer"].id) is True
+    assert BugHistory.query.filter_by(bug_id=bug.id, action_type="step_updated").count() >= 1
