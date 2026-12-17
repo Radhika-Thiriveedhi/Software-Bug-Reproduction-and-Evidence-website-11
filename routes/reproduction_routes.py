@@ -198,7 +198,7 @@ def api_reproduction_stats():
 @reproduction_bp.route("/api/bugs/<int:bug_id>/step-summary")
 @login_required
 def api_bug_step_summary(bug_id: int):
-    """Return reproduction step completeness counts for bug_id."""
+    """Expose per-bug step totals, test-data ratio, and sequence readiness boolean."""
     from services.reproduction_service import has_actionable_repro_sequence, summarize_bug_steps
 
     bug = db.session.get(Bug, bug_id)
