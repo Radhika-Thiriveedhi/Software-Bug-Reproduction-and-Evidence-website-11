@@ -34,3 +34,29 @@ def test_summarize_project_environments_and_step_badge():
     assert format_step_count_badge(1) == "1 step"
     assert format_step_count_badge(0) == "0 steps"
     assert format_step_count_badge(-4) == "0 steps"
+
+
+
+def test_project_environments_and_step_summary_apis(client, app, sample_users, sample_project):
+    from models import Bug
+
+    login_client(client, "tester@test.local")
+    client.post(
+        "/bugs/report",
+        data={
+            "project_id": str(sample_project.id),
+            "title": "Env and step API integration bug",
+            "browser": "Edge",
+            "os": "Windows 11",
+            "step_instruction[]": ["Open tab", "Submit form"],
+        },
+        follow_redirects=True,
+    )
+    with app.app_context():
+        bid = Bug.query.first().id
+
+    er = client.get(f"/api/projects/{sample_project.id}/environments")
+    assert er.status_code == 200 and "Edge" in er.get_json()["unique_browsers"]
+
+    sr = client.get(f"/api/bugs/{bid}/step-summary")
+    assert sr.status_code == 200 and sr.get_json()["actionable"] is True
