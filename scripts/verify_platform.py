@@ -22,11 +22,8 @@ def run_smoke_verification() -> dict[str, int]:
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         app = create_app(config_name="testing", seed_demo=False)
-        app.config.update(
-            UPLOAD_FOLDER=tmp_path / "uploads",
-            EXPORT_FOLDER=tmp_path / "exports",
-            INSTANCE_DIR=tmp_path / "instance",
-        )
+        for key, folder in (("UPLOAD_FOLDER", "uploads"), ("EXPORT_FOLDER", "exports"), ("INSTANCE_DIR", "instance")):
+            app.config[key] = tmp_path / folder
         _ensure_runtime_directories(app)
         with app.app_context():
             seed_sample_data(app)

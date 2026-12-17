@@ -1,5 +1,5 @@
 from extensions import db
-from models.bug_history import BugHistory
+from services.bug_status_service import record_history
 from models.reproduction_step import ReproductionStep
 from services.bug_validation import calculate_confidence_score
 from utils.validators import clean_text
@@ -30,15 +30,13 @@ def _finalize_step_change(
     db.session.expire(bug, ["steps"])
     calculate_confidence_score(bug)
     if actor_id:
-        db.session.add(
-            BugHistory(
-                bug_id=bug.id,
-                action_type=action_type,
-                old_status=bug.status,
-                new_status=bug.status,
-                details=details,
-                changed_by=actor_id,
-            )
+        record_history(
+            bug,
+            action_type,
+            actor_id,
+            old_status=bug.status,
+            new_status=bug.status,
+            details=details,
         )
     if commit:
         db.session.commit()
