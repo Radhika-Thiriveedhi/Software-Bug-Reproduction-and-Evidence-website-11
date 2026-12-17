@@ -20,3 +20,17 @@ def test_step_summary_and_actionable_predicate():
     assert summarize_bug_steps(bug) == {"total_steps": 2, "with_expected_result": 1, "with_test_data": 1}
     assert has_actionable_repro_sequence(bug) is True
     assert has_actionable_repro_sequence(SimpleNamespace(steps=[])) is False
+
+
+
+def test_summarize_project_environments_and_step_badge():
+    bugs = [
+        SimpleNamespace(primary_environment=SimpleNamespace(browser="Chrome", os="Windows 11")),
+        SimpleNamespace(primary_environment=SimpleNamespace(browser="Firefox", os="Linux")),
+        SimpleNamespace(primary_environment=SimpleNamespace(browser="Chrome", os="Linux")),
+    ]
+    mat = summarize_project_environments(bugs)
+    assert mat["browser_count"] == 2 and mat["os_count"] == 2
+    assert format_step_count_badge(1) == "1 step"
+    assert format_step_count_badge(0) == "0 steps"
+    assert format_step_count_badge(-4) == "0 steps"
