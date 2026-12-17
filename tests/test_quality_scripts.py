@@ -14,3 +14,8 @@ def test_smoke_verification_boots_and_seeds():
     summary = run_smoke_verification()
     assert summary["users"] >= 3
     assert summary["bugs"] >= 3
+
+
+
+def test_check_quality_confirms_zero_policy_violations():
+    assert len(run_quality_checks()) == 0
