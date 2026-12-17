@@ -192,3 +192,19 @@ def api_reproduction_stats():
             "avg_steps_per_bug": avg_steps,
         }
     )
+
+
+
+@reproduction_bp.route("/api/bugs/<int:bug_id>/step-summary")
+@login_required
+def api_bug_step_summary(bug_id: int):
+    """Return reproduction step completeness counts for bug_id."""
+    from services.reproduction_service import has_actionable_repro_sequence, summarize_bug_steps
+
+    bug = db.session.get(Bug, bug_id)
+    if not bug:
+        return jsonify({"error": "Bug not found"}), 404
+    info = summarize_bug_steps(bug)
+    info["bug_id"] = bug.id
+    info["actionable"] = has_actionable_repro_sequence(bug)
+    return jsonify(info)
