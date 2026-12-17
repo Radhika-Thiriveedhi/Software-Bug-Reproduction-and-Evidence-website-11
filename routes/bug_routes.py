@@ -46,11 +46,9 @@ def _parse_steps_from_form(form) -> list[dict]:
     return steps
 
 
-@bug_bp.route("/bugs")
-@login_required
-def list_bugs():
-    """Search and filter bug reports across projects, severities, statuses, and clarity."""
-    filters = {
+def _extract_bug_filters() -> dict[str, str]:
+    """Read shared bug list and API filter parameters from the current request query."""
+    return {
         "q": request.args.get("q", ""),
         "project_id": request.args.get("project_id", ""),
         "severity": request.args.get("severity", ""),
@@ -59,6 +57,13 @@ def list_bugs():
         "min_confidence": request.args.get("min_confidence", ""),
         "sort": request.args.get("sort", "updated"),
     }
+
+
+@bug_bp.route("/bugs")
+@login_required
+def list_bugs():
+    """Search and filter bug reports across projects, severities, statuses, and clarity."""
+    filters = _extract_bug_filters()
     bugs = filter_bugs(filters)
     projects = Project.query.order_by(Project.project_name.asc()).all()
     developers = User.query.filter(
@@ -320,15 +325,7 @@ def api_bug_dossier(bug_id: int):
 @login_required
 def api_filter_bugs():
     """Return filtered bug tickets serialized cleanly for automation clients."""
-    filters = {
-        "q": request.args.get("q", ""),
-        "project_id": request.args.get("project_id", ""),
-        "severity": request.args.get("severity", ""),
-        "status": request.args.get("status", ""),
-        "assignee_id": request.args.get("assignee_id", ""),
-        "min_confidence": request.args.get("min_confidence", ""),
-        "sort": request.args.get("sort", "updated"),
-    }
+    filters = _extract_bug_filters()
     bugs = filter_bugs(filters)
     return jsonify(
         {
