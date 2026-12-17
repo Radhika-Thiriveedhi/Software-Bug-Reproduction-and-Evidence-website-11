@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% from '_macros.html' import severity_priority_selects %}
+{% from '_macros.html' import environment_profile_card, severity_priority_selects %}
 {% block title %}Report Bug{% endblock %}
 {% block breadcrumb %}<a href="{{ url_for('bugs.list_bugs') }}">Bugs</a> / <strong>Report Defect</strong>{% endblock %}
 
@@ -152,38 +152,7 @@
     </div>
   </div>
 
-  <div class="card">
-    <div class="card-header">
-      <h2>3. Environment Profile</h2>
-      <button type="button" class="btn btn-secondary btn-sm" data-detect-env>Auto-detect Current Browser &amp; OS</button>
-    </div>
-    <div class="form-grid">
-      <div class="form-group">
-        <label for="browser">Browser / Client</label>
-        <input type="text" id="browser" name="browser" value="{{ form.get('browser', '') }}" placeholder="e.g. Google Chrome">
-      </div>
-      <div class="form-group">
-        <label for="browser_version">Browser Version</label>
-        <input type="text" id="browser_version" name="browser_version" value="{{ form.get('browser_version', '') }}" placeholder="e.g. 131.0">
-      </div>
-      <div class="form-group">
-        <label for="os">Operating System</label>
-        <input type="text" id="os" name="os" value="{{ form.get('os', '') }}" placeholder="e.g. Windows 11, macOS 15, Ubuntu 24.04">
-      </div>
-      <div class="form-group">
-        <label for="device">Device Type</label>
-        <input type="text" id="device" name="device" value="{{ form.get('device', '') }}" placeholder="e.g. Desktop, Pixel 8, iPhone 15">
-      </div>
-      <div class="form-group">
-        <label for="app_version">App Version / Build Tag</label>
-        <input type="text" id="app_version" name="app_version" value="{{ form.get('app_version', '') }}" placeholder="e.g. 2.4.1">
-      </div>
-      <div class="form-group">
-        <label for="screen_resolution">Viewport / Screen Resolution</label>
-        <input type="text" id="screen_resolution" name="screen_resolution" value="{{ form.get('screen_resolution', '') }}" placeholder="e.g. 1920x1080">
-      </div>
-    </div>
-  </div>
+  {{ environment_profile_card('3. Environment Profile', form, with_placeholders=true) }}
 
   <div class="flex-row">
     <button type="submit" class="btn btn-primary">Save Bug Report &amp; Attach Evidence Next</button>
